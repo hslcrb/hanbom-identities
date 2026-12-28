@@ -85,3 +85,22 @@ Cloudflare Browser Rendering을 통해 HTTPS로 16개 주소를 요청했다. �
 사용자 지정 호스트에서 HTML의 비교 항목, 예시 다섯 개, 한봄체 0.300 표시와 다운로드 여덟 개를 확인했다. Cloudflare Browser Rendering에서 버전이 붙은 주소와 없는 주소, 로고 원본 세 개, 블렌더 렌더 세 개, 글자 명부까지 20개 주소에 다시 요청했다. 모두 HTTP 200이었다. 파일 크기와 Adler-32 값이 작업본과 일치했다.
 
 [응답 헤더 설정](../public/_headers)은 한봄체에 `max-age=0, must-revalidate`를 지정했다. 사용자 지정 호스트의 실제 응답은 두 글꼴 모두 `public, max-age=14400, must-revalidate`였다. 이 값은 네 시간에 해당하므로 다음 판을 올릴 때도 다운로드 주소와 웹폰트 주소의 버전을 함께 바꿔야 한다. 브라우저에 이미 저장된 예전 URL에는 그때의 캐시 기간이 남을 수 있다.
+
+## 한봄체 0.400과 확대 비교 화면
+
+GitHub의 [d369726](https://github.com/hslcrb/hanbom-identities/commit/d369726)을 푸시하자 Pages가 운영 배포 `d105fae4-4e1c-4c29-aca6-4f01a81bd460`을 시작했다. 2026년 12월 28일 15시 00분 10초 UTC에 배포에 성공했다. 사용자 지정 도메인 `info.hanbom.bi.rhee.life`은 활성 상태였다.
+
+첫 접속 때 다운로드 창에 새 확대 교정표가 있었지만 미리보기에는 0.300이 표시됐다. 해당 호스트에서 변경한 글꼴 두 개, ZIP 두 개, PDF 두 개, CSS와 JS만 골라 기본 주소와 `?v=0.400` 주소의 캐시를 지웠다. 다시 접속해서 한봄체 0.400 표시와 다운로드 9개를 확인했다. [함과 한](https://info.hanbom.bi.rhee.life/proof.html#함/한)으로 접속했을 때 비교 글자는 ‘함’, 원본은 ‘한’, 순번은 2,214, 유니코드는 U+D568이었다.
+
+운영 주소에서 파일을 내려받아 작업본과 크기, Adler-32 값을 대조했다. 두 주소 모두 아래와 같았다. 새 비교 화면의 HTML, CSS, JS도 각각 작업본과 일치했다.
+
+| 파일 | 바이트 | Adler-32 (10진수) |
+| --- | ---: | ---: |
+| HanbomDisplay.ttf | 404,128 | 882447574 |
+| HanbomDisplay.woff2 | 71,736 | 3101645518 |
+| Hanbom-Identity.zip | 211,156 | 749849988 |
+| Hanbom-Glyphs.zip | 1,032,334 | 3464883091 |
+| Hanbom-Proof.pdf | 255,847 | 3981298734 |
+| Hanbom-Proof-Large.pdf | 757,055 | 3604972046 |
+| main.js | 7,182 | 2088065476 |
+| style.css | 16,848 | 3581254666 |
