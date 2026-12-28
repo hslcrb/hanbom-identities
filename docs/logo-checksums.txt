@@ -1,0 +1,3 @@
+1f8e0909d3431e4286e08879c9957d65fcb8b94af3fcef2b726cc88d6539803a  public/logos/habbom-kremblem.svg
+6f4cb5dad4e4c613b009b985b957edae741b9a22394c029935dddcdd4d94ecda  public/logos/hanbom-emblem.svg
+162c4d680759c3cb254d9052ef0c2afae0bd75537e916fe892cfe8c52708a60d  public/logos/hanbom-fulllogo.svg
