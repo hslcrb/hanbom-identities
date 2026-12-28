@@ -50,8 +50,7 @@ def place(pen, name, box):
         left += (w-diameter)/2
         top += (h-diameter)/2
         w = h = diameter
-    sx, sy = min(11.7,w/xlim), min(11.7,h/ylim)
-    sx, sy = min(sx,sy*1.28), min(sy,sx*1.28)
+    sx = sy = min(11, w/xlim, h/ylim)
     def xy(u, v):
         return left + coord(u,w,sx), top + coord(v,h,sy)
     for row in drawing:
@@ -93,6 +92,10 @@ def truetype(path):
 
 def compile_font():
     logo = dict(artwork())
+    cuts = {}
+    for item in lines('alternates.txt'):
+        letter, index, name = item.split()
+        cuts[letter, int(index)] = name
     forms = {'.notdef':TTGlyphPen(None).glyph(), 'space':TTGlyphPen(None).glyph()}
     cmap = {32:'space'}
     missing = pathops.Path()
@@ -105,9 +108,12 @@ def compile_font():
             assert glyphname not in forms
             cmap[ord(char)] = glyphname
             path = pathops.Path()
-            for part in components:
-                place(path.getPen(),part[0],[int(part[i:i+2]) for i in (1,3,5,7)])
+            for index, part in enumerate(components):
+                drawing = cuts.pop((char,index), part[0])
+                assert drawing.startswith(part[0]), row
+                place(path.getPen(),drawing,[int(part[i:i+2]) for i in (1,3,5,7)])
             forms[glyphname] = truetype(logo.get(char,path))
+    assert not cuts, cuts
     fb = FontBuilder(1000,isTTF=True)
     fb.setupGlyphOrder(list(forms))
     fb.setupCharacterMap(cmap)
@@ -115,9 +121,10 @@ def compile_font():
     fb.setupHorizontalMetrics({k:(330 if k=='space' else 1000,getattr(g,'xMin',0)) for k,g in forms.items()})
     fb.setupHorizontalHeader(ascent=900,descent=-160,lineGap=0)
     fb.setupNameTable(dict(familyName={'en':'Hanbom Display','ko':'한봄체'},
-                           styleName='Regular', uniqueFontIdentifier='0.100;HanbomDisplay-Regular',
+                           styleName='Regular', uniqueFontIdentifier='0.200;HanbomDisplay-Regular',
                            fullName='Hanbom Display Regular', psName='HanbomDisplay-Regular',
-                           version='Version 0.100'))
+                           version='Version 0.200'))
+    fb.font['head'].fontRevision = .2
     fb.setupOS2(sTypoAscender=900,sTypoDescender=-160,usWinAscent=900,usWinDescent=160,
                 sTypoLineGap=0,usWeightClass=400,fsSelection=64)
     fb.setupPost()

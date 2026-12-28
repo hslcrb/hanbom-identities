@@ -112,9 +112,16 @@ for (const swatch of all('[data-copy]')) swatch.onclick = async () => {
 };
 
 const text = $('#sample'), size = $('#size'), find = $('#find');
+const examples = all('[data-example]');
 let repertoire = '';
-const defaultSize = () => Math.min(90,Math.floor((text.clientWidth-4)/6.15));
+const defaultSize = () => {
+  const line = text.value === examples.at(-1).dataset.example ? (innerWidth < 860 ? 8.8 : 14.65) : 6.15;
+  return Math.min(90,Math.floor((text.clientWidth-4)/line));
+};
 function updateSample() {
+  for (const button of examples) {
+    button.setAttribute('aria-pressed', String(text.value === button.dataset.example));
+  }
   text.style.fontSize = size.value + 'px';
   $('output').textContent = size.value + 'px';
   text.style.height = 'auto';
@@ -123,7 +130,7 @@ function updateSample() {
   const other = [...new Set([...text.value.normalize('NFC')].filter(ch => ch.trim() && !repertoire.includes(ch)))];
   $('#support').textContent = !repertoire ? '한글 2,350자 지원' : other.length
     ? '다른 글꼴로 표시되는 문자 · '+other.slice(0,12).join(' ')+(other.length>12?' …':'')
-    : '한봄체 · 한글 2,350자 지원';
+    : '한봄체 0.200 · 한글 2,350자 지원';
 }
 function renderTable() {
   const query = find.value.normalize('NFC').trim();
@@ -149,6 +156,11 @@ $('#reset').onclick = () => {
   fit();
 };
 size.oninput = () => { autoSize = false; updateSample(); };
+for (const button of examples) button.onclick = () => {
+  text.value = button.dataset.example;
+  text.scrollTop = 0;
+  fit();
+};
 text.oninput = updateSample;
 find.oninput = renderTable;
 $('#repertoire').ontoggle = renderTable;

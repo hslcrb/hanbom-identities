@@ -1,5 +1,5 @@
 @font-face{font-family:Pretendard;src:url(fonts/PretendardVariable.woff2) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:Hanbom;src:url(fonts/HanbomDisplay.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Hanbom;src:url(fonts/HanbomDisplay.woff2?v=0.200) format('woff2');font-display:swap}
 :root{--wine:#a62052;--text:#222023;--muted:#69656a;--line:#e6e4e5;--paper:#f7f6f6;--bar:82px;scroll-behavior:smooth;scroll-padding-top:var(--bar);accent-color:var(--wine)}
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
@@ -105,10 +105,17 @@ input[type=range]{cursor:pointer;height:5px;width:160px}
 .swatches button[aria-pressed=true]{outline:1.5px solid}
 output{text-align:right;min-width:44px}
 #reset{border-left:1px solid #d5d2d4;padding:4px 0 4px 20px}
-textarea{display:block;resize:none;width:calc(100% - 72px);margin:42px auto 28px;font:400 80px/1.38 Hanbom,Pretendard,sans-serif;color:var(--wine);min-height:1.38em;max-height:450px;border:0;text-align:center;letter-spacing:0;word-break:break-all}
+.examples{display:flex;gap:clamp(17px,3vw,36px);justify-content:center;flex-wrap:wrap;margin-top:20px;font-size:15px;color:var(--muted)}
+.examples button{min-height:36px;border-bottom:2px solid transparent}
+.examples button:hover,.examples button[aria-pressed=true]{color:var(--wine)}
+.examples button[aria-pressed=true]{border-color:currentColor;font-weight:680}
+textarea{display:block;resize:none;width:calc(100% - 72px);margin:27px auto 28px;font:400 80px/1.38 Hanbom,Pretendard,sans-serif;color:var(--wine);min-height:1.38em;max-height:450px;border:0;text-align:center;letter-spacing:0;word-break:break-all}
 .bottom{gap:16px;padding:16px 26px;color:var(--muted);font-size:14px}
 #length{white-space:nowrap}
 details{margin-top:22px}
+.proof-link{display:inline-flex;font-size:15px;font-weight:600;gap:6px;color:var(--wine);margin-top:12px}
+.proof-link:hover{text-decoration:underline;text-underline-offset:4px}
+.proof-link svg{width:17px;height:17px}
 summary{display:flex;align-items:center;gap:14px;cursor:pointer;padding:18px 0;font-size:21px;font-weight:650}
 summary::-webkit-details-marker{display:none}
 summary::after{content:'+';margin-left:auto;font-size:26px;font-weight:350}
@@ -225,7 +232,8 @@ dialog::backdrop{background:#1b111975;backdrop-filter:blur(5px)}
  .swatches button{width:17px;height:17px}
  #reset{padding-left:10px}
  input[type=range]{width:24vw}
- textarea{margin:35px auto 20px;width:calc(100% - 26px)}
+ .examples{margin-top:12px;font-size:14px}
+ textarea{margin:22px auto 20px;width:calc(100% - 26px)}
  .bottom{font-size:12px}
  summary{font-size:18px;gap:8px}
  summary span{font-size:12px}

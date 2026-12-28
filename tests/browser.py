@@ -5,6 +5,7 @@ from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright
 from functools import partial
+from urllib.parse import urlsplit
 import shutil
 import sys
 
@@ -73,7 +74,14 @@ with server() as url, sync_playwright() as p:
                 page.keyboard.press('Escape')
         page.locator('[data-copy="#A62052"]').click()
         assert page.evaluate('navigator.clipboard.readText()')=='#A62052'
+        for choice in page.locator('[data-example]').all():
+            choice.click()
+            assert page.locator('#sample').input_value()==choice.get_attribute('data-example')
+            assert choice.get_attribute('aria-pressed')=='true'
+            assert '다른 글꼴' not in page.locator('#support').inner_text()
+        assert '0.200' in page.locator('#support').inner_text()
         page.locator('#sample').fill('한봄고등학교 ABC')
+        assert page.locator('[data-example][aria-pressed=true]').count()==0
         assert 'A B C' in page.locator('#support').inner_text()
         page.locator('#size').press('End')
         assert page.locator('#sample').evaluate('t=>getComputedStyle(t).fontSize')=='136px'
@@ -86,10 +94,11 @@ with server() as url, sync_playwright() as p:
         page.locator('#find').fill('')
         page.locator('summary').click()
         page.locator('[data-open]').click()
+        assert page.locator('#downloads [download]').count()==7
         for link in page.locator('#downloads [download]').all():
             with page.expect_download() as event:
                 link.click()
-            assert event.value.path().read_bytes()==(public/link.get_attribute('href')).read_bytes()
+            assert event.value.path().read_bytes()==(public/urlsplit(link.get_attribute('href')).path).read_bytes()
         page.locator('#downloads .close').click()
         page.locator('a.brand').click()
         print('Passed layout and interactions at',width)
