@@ -1,10 +1,14 @@
 """Verify the pen drawings, both font files, their enclosed spaces and downloads."""
 
 from pathlib import Path
+from xml.etree import ElementTree
 from zipfile import ZipFile
 import re
+
 import pathops
 from fontTools.misc.arrayTools import calcBounds
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from check import check, CHARS, LOGO
 from compile import artwork, truetype
@@ -51,6 +55,21 @@ def check_repeats(ch, paths):
     return 1
 
 
+def check_branches(ch, paths, glyph):
+    if ch in "싸쌔써쎄씨":
+        left, right = paths[:2], paths[2:4]
+    elif ch in "짜째쨔쩌쩨쪄찌":
+        left, right = paths[0:1] + paths[2:4], paths[1:2] + paths[4:6]
+    else:
+        return 0
+    x1, x2, height = bounds(left)
+    x3, x4, other_height = bounds(right)
+    assert round(x2 - x1, 2) == round(x4 - x3, 2) and height == other_height, ch
+    assert x3 - x2 > 2.4, ch
+    assert glyph.numberOfContours == (4 if ch in "쎄쩨" else 3), ch
+    return 1
+
+
 def counters(g):
     start = 0
     for end in g.endPtsOfContours:
@@ -82,7 +101,7 @@ def check_white_space(ch, holes):
 
 
 signatures = {}
-contours = points = stems = rings = repeats = hieut = 0
+contours = points = stems = rings = repeats = hieut = branches = 0
 for ch in CHARS:
     name = cmap[ord(ch)]
     a, b = ttf["glyf"][name], woff["glyf"][name]
@@ -100,6 +119,7 @@ for ch in CHARS:
         holes = list(counters(a))
         check_white_space(ch, holes)
         repeats += check_repeats(ch, paths)
+        branches += check_branches(ch, paths, a)
         circles = []
         for path in paths:
             if "O" in path:
@@ -124,7 +144,7 @@ for ch in CHARS:
             and 8 <= (ord(ch) - 0xAC00) // 28 % 21 <= 17
             and (ord(ch) - 0xAC00) % 28
         ):
-            assert circles[0][0] == 28, (ch, circles)
+            assert circles[0] == (28, 80), (ch, circles)
             hieut += 1
         if (ord(ch) - 0xAC00) // 28 % 21 in (11, 16, 19, 20):
             assert any(
@@ -147,9 +167,22 @@ print(
     "ㅎ:",
     hieut,
 )
-assert (rings, stems, repeats, hieut) == (44, 421, 32, 56)
+assert (rings, stems, repeats, hieut, branches) == (44, 421, 32, 56, 12)
+print("Checked matching widths and separated branches in all 12 revised ㅆ and ㅉ forms.")
 with ZipFile(public / "Hanbom-Identity.zip") as package:
     assert len(package.namelist()) == 6
     for item in package.namelist():
         assert package.read(item) == (public / item).read_bytes(), item
 print("ZIP matches the individual assets.")
+
+# Read back the paths offered to vector editors and check them against the TTF.
+glyphs = ttf.getGlyphSet()
+with ZipFile(public / "Hanbom-Glyphs.zip") as bundle:
+    assert len(bundle.namelist()) == len(CHARS)
+    for index, char in enumerate(CHARS, 1):
+        svg = ElementTree.fromstring(bundle.read(f"{index:04d}-{char}-U{ord(char):04X}.svg"))
+        exported = svg.find("{http://www.w3.org/2000/svg}path")
+        path = SVGPathPen(glyphs)
+        glyphs[cmap[ord(char)]].draw(TransformPen(path, (1, 0, 0, -1, 0, 880)))
+        assert exported.attrib["d"] == path.getCommands(), char
+print("2,350 standalone SVG paths match TTF contours.")

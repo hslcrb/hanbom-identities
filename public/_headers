@@ -3,8 +3,10 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   Permissions-Policy: geolocation=(), camera=(), microphone=()
-/fonts/*
+/fonts/PretendardVariable.woff2
   Cache-Control: public, max-age=86400
+/fonts/HanbomDisplay.*
+  Cache-Control: public, max-age=0, must-revalidate
 /images/*
   Cache-Control: public, max-age=86400
 /logos/*.svg

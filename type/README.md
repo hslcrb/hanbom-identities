@@ -39,3 +39,10 @@ python tests/assets.py
 python -m pip install reportlab==4.4.9
 python type/specimen.py --out public/Hanbom-Proof.pdf
 ```
+
+교정표를 다시 만들고 나서 아래 검사를 실행하면 본문 250줄에서 좌우 글꼴과 크기, 기준선, 문자 순서가 맞는지 확인할 수 있다.
+
+```sh
+python -m pip install PyMuPDF==1.26.6
+python tests/proof.py
+```
