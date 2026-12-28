@@ -48,3 +48,20 @@ Cloudflare에 이미 연결된 GitHub 계정을 사용했다. Git 저장소에 �
 ## GitHub 푸시가 일으킨 후속 배포
 
 최초 배포를 마친 후 [17437dc](https://github.com/hslcrb/hanbom-identities/commit/17437dc)를 푸시했다. 별도 배포 명령 없이 Pages에 배포 `8f1b9332-c741-433c-98ce-7072cf718466`이 생겼고, 배포를 시작한 이벤트는 `github:push`였다. 12시 59분 31초 UTC에 성공을 확인했다. 운영 배포를 가리키는 값도 이 ID와 일치했다. 따라서 첫 배포와 깃 푸시 자동 배포를 구분해서 검증했다.
+
+## 한봄체 0.200을 올리고 다시 받은 파일
+
+[75e7d6d](https://github.com/hslcrb/hanbom-identities/commit/75e7d6d)를 올리자 GitHub 푸시로 배포가 시작됐다. 운영 배포 ID는 `75191b52-6aa9-40d8-9e03-4918c883ea2d`였고, 2026년 12월 28일 13시 18분 31초 UTC에 성공했다.
+
+첫 조회에서 새 웹 페이지에는 0.200이 표시됐지만 버전이 없는 글꼴 주소에서는 0.100 파일이 왔다. 글꼴 응답의 캐시 수명이 하루여서 같은 주소로 교체할 때 이전 파일이 남을 수 있다. 새 페이지와 스타일에서는 두 글꼴에 `?v=0.200`을 붙였다. 사용자 지정 호스트의 기존 TTF와 WOFF2 주소 두 개도 Cloudflare에서 캐시를 비우고 다시 확인했다. 이미 브라우저 안에 저장된 옛 파일을 쓰는 외부 페이지는 캐시 수명이 끝날 때까지 이전판을 표시할 수 있다.
+
+| 파일 | 0.200 배포 뒤 확인한 크기 |
+| --- | ---: |
+| HanbomDisplay.ttf | 386,300 B |
+| HanbomDisplay.woff2 | 72,772 B |
+| Hanbom-Identity.zip | 202,886 B |
+| Hanbom-Proof.pdf | 201,184 B |
+| style.css | 15,638 B |
+| main.js | 6,927 B |
+
+Cloudflare Browser Rendering을 통해 HTTPS로 16개 주소를 요청했다. 첫 배포 표에 있는 열 개, 교정표, 버전을 붙인 TTF·WOFF2·ZIP·CSS·JS였다. 각각 HTTP 200을 확인하고 받은 파일의 바이트 수와 Adler-32 값을 작업본과 대조했다. 같은 호스트에서 홈페이지의 서체 버전과 자료 다운로드 창 일곱 항목의 주소도 확인했다.
