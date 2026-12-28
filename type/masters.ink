@@ -3,7 +3,7 @@
 # 0..100 % of box. a m z = start middle end plus a signed number of strokes.
 [ㄱ 2.25 1.85]
 M 0 0 L z-1.78 0 Q 100 0 100 a1.86 L 100 100 z-1 100 z-1 a1.68 Q z-1 a1 z-1.74 a1 L 0 a1 Z
-[ㄴ 2.2 1.8]
+[ㄴ 2.2 1.9]
 M 0 0 L a1 0 a1 z-1.69 Q a1 z-1 a1.73 z-1 L 100 z-1 100 100 a1.76 100 Q 0 100 0 z-1.85 Z
 [ㄷ 2.3 2.78]
 M 100 0 L 100 a1 a1.08 a1 Q a1 a1 a1 a1.11 L a1 z-1.09 Q a1 z-1 a1.12 z-1 L 100 z-1 100 100 a1.13 100 Q 0 100 0 z-1.1 L 0 a1.11 Q 0 0 a1.16 0 Z
