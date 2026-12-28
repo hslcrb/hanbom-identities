@@ -1,4 +1,4 @@
-# 한봄체 0.300 원고
+# 한봄체 0.400 원고
 
 ‘한봄고등학교’는 [가로형 로고](../public/logos/hanbom-fulllogo.svg)의 여섯 글자를 살렸다. [logotype.map](logotype.map)에 각 글자의 중심과 원본에서 읽을 구간을 적었다. 나머지 2,344자는 한 글자씩 [펜 원고](pen/)에 썼다. 글자를 나누어 놓는 규칙이나 공통 자모 파일은 쓰지 않는다.
 
@@ -9,7 +9,7 @@
 | [d.pen](pen/d.pen) | 샥–짓 | | 564 |
 | [c.pen](pen/c.pen) | 징–힝 | 한·학 | 656 |
 
-각 줄의 첫 글자가 그 줄의 이름이다. 이어서 획을 시작하고 꺾고 끝내는 점을 적었다. 예컨대 [가](pen/a.pen#L1)의 첫 점은 (9, 19)이고 [각](pen/a.pen#L2)은 (7, 15)에서 시작한다. 두 글자에서 ㄱ을 고칠 때는 각 줄을 따로 고친다. [점과 곡선 읽는 법](pen/README.md)을 참고하면 된다.
+각 줄의 첫 글자가 그 줄의 이름이다. 이어서 획을 시작하고 꺾고 끝내는 점을 적었다. 예컨대 [가](pen/a.pen#L1)의 첫 점은 (10, 17)이고 [각](pen/a.pen#L2)은 (8, 14)에서 시작한다. 두 글자에서 ㄱ을 고칠 때는 각 줄을 따로 고친다. [점과 곡선 읽는 법](pen/README.md)을 참고하면 된다.
 
 [글자별 SVG 묶음](../public/Hanbom-Glyphs.zip)에는 획의 굵기까지 반영한 최종 윤곽이 들어 있다. 편집기에서 한 글자를 바로 열려면 해당 글자 이름으로 검색한다. 예를 들어 첫 파일은 `0001-가-UAC00.svg`다. SVG는 출력 파일이므로 서체에 반영할 수정은 펜 원고에서 한다.
 
@@ -33,11 +33,12 @@ python tests/assets.py
 
 ## 원본과 비교하려면
 
-[교정표 PDF](../public/Hanbom-Proof.pdf)의 1쪽은 교명 여섯 글자와 비슷한 글자, 2쪽은 두 버전의 차이, 3~27쪽은 원본 교명과 전체 글자다. 다음 명령은 이전 글꼴을 Git의 `8245785`에서 읽는다. 이력이 없는 복제본에서는 `--old-font` 뒤에 0.200 TTF 경로를 붙이면 된다.
+[교정표 PDF](../public/Hanbom-Proof.pdf)의 1쪽은 교명 여섯 글자와 비슷한 글자, 2쪽은 두 버전의 차이, 3~27쪽은 원본 교명과 전체 글자다. 다음 명령은 이전 글꼴을 Git의 `fe8a778`에서 읽는다. 이력이 없는 복제본에서는 `--old-font` 뒤에 0.300 TTF 경로를 붙이면 된다.
 
 ```sh
 python -m pip install reportlab==4.4.9
 python type/specimen.py --out public/Hanbom-Proof.pdf
+python type/specimen.py --large --out public/Hanbom-Proof-Large.pdf
 ```
 
 교정표를 다시 만들고 나서 아래 검사를 실행하면 본문 250줄에서 좌우 글꼴과 크기, 기준선, 문자 순서가 맞는지 확인할 수 있다.
@@ -45,4 +46,19 @@ python type/specimen.py --out public/Hanbom-Proof.pdf
 ```sh
 python -m pip install PyMuPDF==1.26.6
 python tests/proof.py
+python tests/proof.py --large
+```
+
+[확대 교정표](../public/Hanbom-Proof-Large.pdf)는 470쪽이다. 한 쪽에 다섯 줄씩 교명 원본 여섯 글자와 비교할 한 글자를 114pt로 조판한다. 두 번째 검사는 2,350줄의 순서, 기준선, 크기, 유니코드와 47개 책갈피를 확인한다.
+
+0.400에서는 원을 펜으로 그리는 과정에서만 임시로 해상도를 네 배 높였다. 원고에 적힌 위치와 지름은 그대로 쓴다. 완성한 글꼴에서 원 안쪽을 둘러가며 반지름을 재고, 짝을 이루는 획의 폭과 높이도 비교한다. [실제 교정 내용](../docs/review-0400.md)을 보면 원고를 편집한 글자와 변환 차이만 있는 글자를 구별할 수 있다.
+
+서로 떨어진 바깥 윤곽의 간격은 아래와 같이 재현할 수 있다. 100칸 기준 2칸 미만인 글자와 측정값을 출력한다. 접합부나 안쪽 공간은 별도로 확인한다.
+
+```sh
+python -m pip install numpy scipy
+python type/spacing.py
+mkdir -p .work
+git show fe8a778:public/fonts/HanbomDisplay.ttf > .work/HanbomDisplay-0300.ttf
+python type/spacing.py .work/HanbomDisplay-0300.ttf
 ```
