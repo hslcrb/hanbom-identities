@@ -1,6 +1,6 @@
 # 한봄고등학교 아이덴티티
 
-[웹사이트](https://info.hanbom.bi.rhee.life/) · [로고와 한봄체 다운로드](https://info.hanbom.bi.rhee.life/Hanbom-Identity.zip?v=0.200) · [한봄체 교정표 PDF](https://info.hanbom.bi.rhee.life/Hanbom-Proof.pdf) · [개발기](docs/devlog.md)
+[웹사이트](https://info.hanbom.bi.rhee.life/) · [로고와 한봄체 다운로드](https://info.hanbom.bi.rhee.life/Hanbom-Identity.zip?v=0.300) · [한봄체 교정표 PDF](https://info.hanbom.bi.rhee.life/Hanbom-Proof.pdf?v=0.300) · [개발기](docs/devlog.md)
 
 ![Blender에서 자수로 만든 한봄고등학교 방패형 교표](public/images/shield.webp)
 
@@ -9,14 +9,16 @@
 | 자료 | 바로가기 |
 | --- | --- |
 | 로고 원본 | [가로형](public/logos/hanbom-fulllogo.svg) · [방패형](public/logos/hanbom-emblem.svg) · [원형](public/logos/habbom-kremblem.svg) |
-| 한봄체 0.200 | [설치용 TTF](public/fonts/HanbomDisplay.ttf) · [웹용 WOFF2](public/fonts/HanbomDisplay.woff2) · [2,350자 명부](public/characters.txt) |
-| 글꼴 제작 | [자모 원도와 음절별 배치](type/) · [교정 전후](docs/glyph-review.md) |
+| 한봄체 0.300 | [설치용 TTF](public/fonts/HanbomDisplay.ttf) · [웹용 WOFF2](public/fonts/HanbomDisplay.woff2) · [2,350자 명부](public/characters.txt) |
+| 글꼴 제작 | [글자별 펜 원고](type/pen/) · [개별 SVG 2,350개](public/Hanbom-Glyphs.zip) · [글꼴 만들기](type/) · [교정 전후](docs/glyph-review.md) |
 | Blender 4.3.2 | [자수](art/shield.blend) · [종이 압인](art/seal.blend) · [천 표지](art/book.blend) · [렌더링 명령](art/) |
 | 본문용 서체 | [Pretendard Variable 1.3.9](https://github.com/orioncactus/pretendard/tree/v1.3.9) · [SIL OFL 1.1](public/fonts/Pretendard-LICENSE.txt) |
 
 ## 글자 비교
 
-[한봄체 미리보기](https://info.hanbom.bi.rhee.life/#type)에서 ‘두 원’을 누르면 ‘앙옹항홍황흥’이, ‘위아래 자음’을 누르면 ‘곡논룰몸붑숫’이 나온다. 직접 입력한 문구에서 한봄체에 없는 글자는 입력창 아래에 표시한다. [교정표](public/Hanbom-Proof.pdf) 1쪽은 두 버전의 차이, 2쪽은 지름과 문장, 3~12쪽은 전체 글자다.
+[한봄체 미리보기](https://info.hanbom.bi.rhee.life/#type)에서 ‘두 원’을 누르면 ‘앙옹항홍황흥’이, ‘위아래 자음’을 누르면 ‘곡논룰몸붑숫’이 나온다. ‘원본 교명과 비교’를 켜면 입력한 글자와 교명 여섯 글자가 같은 크기로 나온다. 직접 입력한 문구에서 한봄체에 없는 글자는 입력창 아래에 표시한다.
+
+[교정표](public/Hanbom-Proof.pdf) 1쪽은 원본과 닮은 글자, 2쪽은 0.200과 0.300의 차이, 3~27쪽은 전체 글자다. 매 줄 왼쪽에 ‘한봄고등학교’를 놓았다.
 
 ## 실행과 점검
 

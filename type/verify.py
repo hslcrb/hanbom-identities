@@ -1,94 +1,142 @@
-"""Read back BOTH packaged fonts and compare all Hangul contours."""
+"""Verify the pen drawings, both font files, their enclosed spaces and downloads."""
 
-from fontTools.misc.arrayTools import calcBounds
-from fontTools.ttLib import TTFont
 from pathlib import Path
 from zipfile import ZipFile
+import re
+import pathops
+from fontTools.misc.arrayTools import calcBounds
+from fontTools.ttLib import TTFont
+from check import check, CHARS, LOGO
+from compile import artwork, truetype
+from ink import outline, read_row
 
-
-def design_box(part):
-    """Map the 100-unit drawing (y down) to font units (y up)."""
-    left, top, right, bottom = (10 * int(part[i : i + 2]) for i in (1, 3, 5, 7))
-    return left, 880 - bottom, right, 880 - top
-
-
-def ring_sizes(ch, boxes):
-    """Measure circular counters and the lower half of each outer curve."""
-    for x, y, X, Y in boxes:
-        for l, b, r, t in boxes:
-            if l < x < X < r and b < y < Y < t:
-                # The top of ㅎ joins the bar. Double the radius below its counter.
-                assert X - x == Y - y, (ch, "counter", X - x, Y - y)
-                yield X - x, y + Y - 2 * b
-
-
-source = Path(__file__).resolve().parent
-drawings = {}
-for file in ("a.glyphs", "b.glyphs", "c.glyphs"):
-    for row in (source / file).read_text(encoding="utf-8").splitlines():
-        letter, *parts = row.split()
-        drawings[letter] = parts
-
-public = source.parent / "public"
+public = Path(__file__).resolve().parents[1] / "public"
 ttf, woff = [
     TTFont(public / "fonts" / ("HanbomDisplay." + ext)) for ext in ("ttf", "woff2")
 ]
-chars = (public / "characters.txt").read_text(encoding="utf-8")
-assert len(chars) == len(set(chars)) == 2350
+source = check()
+original = dict(artwork())
 cmap = ttf.getBestCmap()
-assert set(cmap) == set(map(ord, chars + " ")) and cmap == woff.getBestCmap()
-contours = points = 0
-rings = stems = repeats = hieut = 0
-for ch in chars:
+assert set(cmap) == set(map(ord, CHARS + " ")) and cmap == woff.getBestCmap()
+assert ttf["name"].getDebugName(5) == woff["name"].getDebugName(5) == "Version 0.300"
+
+
+def geometry(g):
+    return tuple(g.coordinates), tuple(g.flags), tuple(g.endPtsOfContours)
+
+
+def bounds(paths):
+    ink = pathops.Path()
+    for path in paths:
+        ink.addPath(outline(path))
+    x, y, X, Y = ink.bounds
+    return tuple(round(num, 2) for num in (x, X, Y - y))
+
+
+def check_repeats(ch, paths):
+    # Count explicit strokes at the beginning and end of a drawing.
+    if ch in "곡국극논뇬눈는돋듣롤룔룰률를몸뭄뮴믐옹용웅융응":
+        n = 1
+    elif ch in "봅붑븝솟숏숫슛슷":
+        n = 2
+    elif ch == "좆":
+        n = 3
+    else:
+        return 0
+    assert bounds(paths[:n]) == bounds(paths[-n:]), (
+        ch,
+        bounds(paths[:n]),
+        bounds(paths[-n:]),
+    )
+    return 1
+
+
+def counters(g):
+    start = 0
+    for end in g.endPtsOfContours:
+        coords = g.coordinates[start : end + 1]
+        start = end + 1
+        x, y, X, Y = calcBounds(coords)
+        assert X > x and Y > y
+        area = sum(
+            x * v - y * u for (x, y), (u, v) in zip(coords, coords[1:] + [coords[0]])
+        )
+        assert area != 0
+        if area > 0:
+            yield x, y, X, Y
+
+
+def check_white_space(ch, holes):
+    # Unicode spelling is only used to test the number of enclosed spaces.
+    first, remaining = divmod(ord(ch) - 0xAC00, 588)
+    vowel, last = divmod(remaining, 28)
+    initial = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"[first]
+    final = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"[last]
+    expected = (
+        (initial in "ㅁㅂㅇㅍㅎ")
+        + 2 * (initial == "ㅃ")
+        + (vowel == 3)
+        + (final in "ㄶㄻㄼㄿㅀㅁㅂㅄㅇㅍㅎ")
+    )
+    assert len(holes) == expected, (ch, holes, expected)
+
+
+signatures = {}
+contours = points = stems = rings = repeats = hieut = 0
+for ch in CHARS:
     name = cmap[ord(ch)]
     a, b = ttf["glyf"][name], woff["glyf"][name]
-    assert (
-        a.coordinates == b.coordinates
-        and a.flags == b.flags
-        and a.endPtsOfContours == b.endPtsOfContours
-    ), ch
-    assert a.numberOfContours > 0 and ttf["hmtx"][name] == woff["hmtx"][name], ch
-    start = 0
-    boxes = []
-    for end in a.endPtsOfContours:
-        span = a.coordinates[start : end + 1]
-        boxes.append(calcBounds(span))
-        for axis in zip(*span):
-            assert max(axis) != min(axis), (ch, axis)
-        start = end + 1
-    parts = drawings[ch]
-    names = "".join(part[0] for part in parts)
-    if names[0] in "ㅇㅎ" and names[-1] in "ㅇㅎㄶㅀ":
-        sizes = list(ring_sizes(ch, boxes))
-        assert len(sizes) == 2 and sizes[0] == sizes[1], (ch, sizes)
-        rings += 1
-    if names[0] == "ㅎ" and names[1] in "ㅗㅛㅜㅠ" and (ord(ch) - 0xAC00) % 28:
-        # Only the initial consonant lies entirely above this line.
-        top = [box for box in boxes if box[1] >= design_box(parts[0])[1]]
-        assert list(ring_sizes(ch, top)) == [(82, 280)], (ch, top)
-        hieut += 1
-    if "ㅣ" in names:
-        stem = design_box(parts[names.index("ㅣ")])
-        assert stem[2] - stem[0] == 110 and stem in boxes, (ch, "ㅣ", stem)
-        stems += 1
-    if len(names) == 3 and names[1] in "ㅗㅛㅜㅠㅡ" and names[0] == names[2]:
-        upper, lower = design_box(parts[0]), design_box(parts[2])
-        x, y, X, Y = upper
-        assert lower == (x, lower[1], X, lower[1] + Y - y), (ch, upper, lower)
-        # In 봅 the top ㅂ and ㅗ share a contour. Measure each consonant's band.
-        for expected in (upper, lower):
-            band = [p for p in a.coordinates if expected[1] <= p[1] <= expected[3]]
-            assert band and calcBounds(band) == expected, (ch, expected)
-        repeats += 1
+    assert not a.isComposite() and not b.isComposite() and a.numberOfContours > 0, ch
+    assert ttf["hmtx"][name] == woff["hmtx"][name] and ttf["hmtx"][name][0] == 1000, ch
+    key = geometry(a)
+    assert key == geometry(b) and key not in signatures, (ch, signatures.get(key))
+    signatures[key] = ch
+    if ch in LOGO:
+        assert key == geometry(truetype(original[ch])), ch
+    else:
+        paths = source[ch]
+        _, glyph = read_row(" ".join([ch, *paths]))
+        assert key == geometry(truetype(glyph)), ch
+        holes = list(counters(a))
+        check_white_space(ch, holes)
+        repeats += check_repeats(ch, paths)
+        circles = []
+        for path in paths:
+            if "O" in path:
+                x, y, d = map(int, re.findall(r"\d{2}", path.split("O")[1]))
+                pen = float(path.split(":")[0]) if ":" in path else 12
+                inside = round(10 * (d - 2 * pen))
+                circles.append((d, inside))
+                # The bar above ㅎ can cover part of the outside arc.
+                matching = [
+                    (X - l, Y - b)
+                    for l, b, X, Y in holes
+                    if abs(X + l - 20 * x) <= 2 and abs(Y + b - 2 * (880 - 10 * y)) <= 2
+                ]
+                assert len(matching) == 1 and all(
+                    abs(w - inside) <= 1 for w in matching[0]
+                ), (ch, inside, matching)
+        if len(circles) > 1:
+            assert len(circles) == 2 and circles[0] == circles[1], (ch, circles)
+            rings += 1
+        if (
+            (ord(ch) - 0xAC00) // 588 == 18
+            and 8 <= (ord(ch) - 0xAC00) // 28 % 21 <= 17
+            and (ord(ch) - 0xAC00) % 28
+        ):
+            assert circles[0][0] == 28, (ch, circles)
+            hieut += 1
+        if (ord(ch) - 0xAC00) // 28 % 21 in (11, 16, 19, 20):
+            assert any(
+                re.fullmatch(r"([0-9]{2})[0-9]{2}\1[0-9]{2}", p)
+                and int(p[:2]) >= 70
+                and int(p[-2:]) - int(p[2:4]) > 36
+                for p in paths
+            ), ch
+            stems += 1
     points += len(a.coordinates)
     contours += a.numberOfContours
-print("Syllables:", len(chars), "Contours:", contours, "Points:", points)
-assert (rings, stems, repeats, hieut) == (44, 421, 32, 56), (
-    rings,
-    stems,
-    repeats,
-    hieut,
-)
+print("Syllables:", len(signatures), "Contours:", contours, "Points:", points)
 print(
     "Matching rings:",
     rings,
@@ -99,6 +147,7 @@ print(
     "ㅎ:",
     hieut,
 )
+assert (rings, stems, repeats, hieut) == (44, 421, 32, 56)
 with ZipFile(public / "Hanbom-Identity.zip") as package:
     assert len(package.namelist()) == 6
     for item in package.namelist():

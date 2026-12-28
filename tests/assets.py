@@ -4,6 +4,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 from zipfile import ZipFile
 from urllib.parse import urlsplit
+from xml.etree import ElementTree
 import re
 import subprocess
 import sys
@@ -41,11 +42,19 @@ for scene in ['book','shield','seal']:
     picture = (site/'images'/(scene+'.webp')).read_bytes()
     assert picture[8:12] == b'WEBP'
     assert (root/'art'/(scene+'.blend')).stat().st_size > 100000
-letters = ''.join(line[0] for f in sorted((root/'type').glob('*.glyphs')) for line in f.read_text().splitlines())
-assert (site/'characters.txt').read_text() == letters
 with ZipFile(site/'Hanbom-Identity.zip') as bundle:
     assert set(bundle.namelist()) == {'characters.txt','fonts/HanbomDisplay.ttf','fonts/HanbomDisplay.woff2',
                                      'logos/hanbom-fulllogo.svg','logos/hanbom-emblem.svg','logos/habbom-kremblem.svg'}
     for name in bundle.namelist():
         assert bundle.read(name)==(site/name).read_bytes(), name
-print('Local references, logo checksums, WebP headers, character list and downloads passed.')
+assert 'Hanbom-Glyphs.zip' in files
+with ZipFile(site/'Hanbom-Glyphs.zip') as archive:
+    letters = (site/'characters.txt').read_text('utf8')
+    expected = [f'{i:04d}-{c}-U{ord(c):04X}.svg' for i,c in enumerate(letters,1)]
+    assert archive.namelist() == expected
+    for name, letter in zip(expected, letters):
+        svg = ElementTree.fromstring(archive.read(name))
+        assert svg.attrib['viewBox'] == '0 0 1000 1000'
+        assert [item.tag.split('}')[-1] for item in svg.iter()] == ['svg','title','path']
+        assert svg[0].text == f'{letter} · U+{ord(letter):04X}' and svg[1].attrib['d'].startswith('M')
+print('Local references, logos, WebP, character list, 2,350 SVG outlines and downloads passed.')

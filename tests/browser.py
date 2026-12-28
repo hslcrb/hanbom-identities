@@ -79,22 +79,31 @@ with server() as url, sync_playwright() as p:
             assert page.locator('#sample').input_value()==choice.get_attribute('data-example')
             assert choice.get_attribute('aria-pressed')=='true'
             assert '다른 글꼴' not in page.locator('#support').inner_text()
-        assert '0.200' in page.locator('#support').inner_text()
+        assert '0.300' in page.locator('#support').inner_text()
+        page.locator('[data-example="싸쎄씨짜째찌"]').click()
+        page.locator('#compare').check()
+        assert page.locator('#reference strong').inner_text()=='한봄고등학교'
+        assert page.locator('#reference').is_visible()
+        assert page.evaluate('getComputedStyle(document.querySelector("#reference strong")).fontSize === getComputedStyle(document.querySelector("#sample")).fontSize')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.locator('#sample').fill('한봄고등학교 ABC')
         assert page.locator('[data-example][aria-pressed=true]').count()==0
         assert 'A B C' in page.locator('#support').inner_text()
         page.locator('#size').press('End')
         assert page.locator('#sample').evaluate('t=>getComputedStyle(t).fontSize')=='136px'
+        assert page.locator('#reference strong').evaluate('t=>getComputedStyle(t).fontSize')=='136px'
         page.locator('#reset').click()
         assert page.locator('#sample').input_value()=='한봄고등학교'
+        assert page.locator('#reference').is_hidden()
         page.locator('summary').click()
+        assert page.locator('.char-reference strong').inner_text()=='한봄고등학교'
         assert len(page.locator('#characters').text_content())==2350
         page.locator('#find').fill('한봄')
         assert set(page.locator('#characters').text_content())==set('한봄')
         page.locator('#find').fill('')
         page.locator('summary').click()
         page.locator('[data-open]').click()
-        assert page.locator('#downloads [download]').count()==7
+        assert page.locator('#downloads [download]').count()==8
         for link in page.locator('#downloads [download]').all():
             with page.expect_download() as event:
                 link.click()
