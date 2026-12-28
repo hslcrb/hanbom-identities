@@ -351,9 +351,10 @@ cam.name = 'Copy stand'
 cam.rotation_euler = (Vector((0, 0, .31)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
 cam.data.type = 'ORTHO'
 cam.data.ortho_scale = 24
-scene.render.filepath = str(WORK / 'seal-proof.webp' if PROOF else OUT)
+scene.render.filepath = '//seal.webp'
 if not PROOF:
     bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(WORK / 'seal.blend'), compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(WORK / 'seal.blend'), compress=True, relative_remap=False)
 if '--scene-only' not in sys.argv:
+    scene.render.filepath = str((WORK / 'seal-proof.webp' if PROOF else OUT).resolve())
     bpy.ops.render.render(write_still=True)
