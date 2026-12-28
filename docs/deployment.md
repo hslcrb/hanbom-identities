@@ -65,3 +65,23 @@ Cloudflare에 이미 연결된 GitHub 계정을 사용했다. Git 저장소에 �
 | main.js | 6,927 B |
 
 Cloudflare Browser Rendering을 통해 HTTPS로 16개 주소를 요청했다. 첫 배포 표에 있는 열 개, 교정표, 버전을 붙인 TTF·WOFF2·ZIP·CSS·JS였다. 각각 HTTP 200을 확인하고 받은 파일의 바이트 수와 Adler-32 값을 작업본과 대조했다. 같은 호스트에서 홈페이지의 서체 버전과 자료 다운로드 창 일곱 항목의 주소도 확인했다.
+
+## 0.300과 27쪽 교정표
+
+[713aefe](https://github.com/hslcrb/hanbom-identities/commit/713aefe)를 푸시한 뒤 Pages의 운영 배포 `01105152-ff79-456f-ac12-fe82ddaa229d`가 2026년 12월 28일 14시 05분 10초 UTC에 성공했다. 시작 이벤트는 `github:push`였다. [1b471c9](https://github.com/hslcrb/hanbom-identities/commit/1b471c9)에서 캐시 설정과 검사를 갱신했다. 두 번째 배포 `bf65efc5-97b9-4fc7-ab20-214205ef37bd`도 14시 08분 09초 UTC에 성공했다.
+
+배포 직후 새 HTML에 ‘원본 교명과 비교’가 보였지만 실행된 자바스크립트에 0.200이 표시됐다. 버전 없는 TTF 주소에서도 이전판 386,300바이트가 도착했다. 글꼴과 ZIP, 교정표, CSS와 JS 주소의 캐시를 비웠다. TTF는 다른 출처에서 보낸 요청까지 구분해 해당 URL의 캐시를 다시 지운 뒤 새 크기가 확인됐다. 사이트에서 연결하는 글꼴·교정표·ZIP·CSS·JS 주소에는 모두 `?v=0.300`이 있다.
+
+| 파일 | 운영 응답 바이트 |
+| --- | ---: |
+| HanbomDisplay.ttf | 393,264 |
+| HanbomDisplay.woff2 | 70,612 |
+| Hanbom-Identity.zip | 206,973 |
+| Hanbom-Glyphs.zip | 1,011,815 |
+| Hanbom-Proof.pdf | 237,695 |
+| style.css | 16,755 |
+| main.js | 7,182 |
+
+사용자 지정 호스트에서 HTML의 비교 항목, 예시 다섯 개, 한봄체 0.300 표시와 다운로드 여덟 개를 확인했다. Cloudflare Browser Rendering에서 버전이 붙은 주소와 없는 주소, 로고 원본 세 개, 블렌더 렌더 세 개, 글자 명부까지 20개 주소에 다시 요청했다. 모두 HTTP 200이었다. 파일 크기와 Adler-32 값이 작업본과 일치했다.
+
+[응답 헤더 설정](../public/_headers)은 한봄체에 `max-age=0, must-revalidate`를 지정했다. 사용자 지정 호스트의 실제 응답은 두 글꼴 모두 `public, max-age=14400, must-revalidate`였다. 이 값은 네 시간에 해당하므로 다음 판을 올릴 때도 다운로드 주소와 웹폰트 주소의 버전을 함께 바꿔야 한다. 브라우저에 이미 저장된 예전 URL에는 그때의 캐시 기간이 남을 수 있다.
