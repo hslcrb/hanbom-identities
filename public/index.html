@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>한봄고등학교 아이덴티티</title>
+  <meta name="description" content="한봄고등학교의 가로형 로고, 방패형과 원형 교표, 상징색, 한글 2,350자를 담은 한봄체를 살펴보고 내려받으세요.">
+  <meta name="theme-color" content="#a62052">
+  <meta property="og:title" content="한봄고등학교 아이덴티티">
+  <meta property="og:description" content="로고와 색상, 서체로 만나는 한봄고등학교">
+  <meta property="og:image" content="https://info.hanbom.bi.rhee.life/images/shield.webp">
+  <link rel="canonical" href="https://info.hanbom.bi.rhee.life/">
+  <link rel="icon" href="logos/hanbom-emblem.svg">
+  <link rel="preload" href="images/shield.webp" as="image">
+  <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V3M5 10l7-7 7 7"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="restart" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></symbol>
+ <symbol id="ext" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+</svg>
+<a class="skip" href="#logos">본문으로 이동</a>
+<header>
+ <div class="wrap bar">
+  <a class="brand" href="#intro" aria-label="한봄고등학교 아이덴티티 처음으로"><img src="logos/hanbom-fulllogo.svg" alt="한봄고등학교 Hanbom High School"></a>
+  <nav aria-label="주요 메뉴" id="nav">
+   <a href="#intro" aria-current="location">소개</a><a href="#logos">로고</a><a href="#colors">색상</a><a href="#type">서체</a>
+  </nav>
+  <div class="actions">
+   <button class="primary" data-open="downloads">자료 다운로드<svg><use href="#down"/></svg></button>
+   <button id="menu" aria-label="메뉴" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+  </div>
+ </div>
+</header>
+<main>
+ <section class="hero" id="intro" aria-label="한봄고등학교 아이덴티티 소개">
+  <div class="scenes">
+   <img src="images/shield.webp" fetchpriority="high" alt="아이보리색 천에 자수로 수놓은 방패형 교표" class="current">
+   <img src="images/seal.webp" fetchpriority="low" alt="두꺼운 종이에 눌러 새긴 원형 교표" aria-hidden="true">
+   <img src="images/book.webp" fetchpriority="low" alt="자줏빛 천으로 감싼 노트에 새긴 가로형 로고" aria-hidden="true">
+  </div>
+  <div class="wrap hero-inner">
+   <div class="intro">
+    <p class="kicker" lang="en">Hanbom High School</p>
+    <h1>한봄고등학교<br><em>아이덴티티</em></h1>
+    <p class="lead">한봄고등학교의 로고와 색상, 서체를 소개합니다.</p>
+   </div>
+   <div class="slide-controls">
+    <button class="circle prev" aria-label="이전 장면"><svg><use href="#arrow"/></svg></button>
+    <button class="circle next" aria-label="다음 장면"><svg><use href="#arrow"/></svg></button>
+    <span class="sr" role="status" id="sceneStatus">첫 번째 장면, 방패형 교표 자수</span>
+    <div class="count" aria-hidden="true"><strong id="number">01</strong><div class="track"><i></i></div>03</div>
+   </div>
+  </div>
+ </section>
+ <section class="wrap section" id="logos">
+  <div class="section-head">
+   <div><p class="tag" lang="en">Logo System</p><h2>로고 시스템</h2></div>
+   <div class="toggle" role="group" aria-label="로고 표시 방식">
+    <button aria-pressed="true" data-mode="original">기본형</button>
+    <button aria-pressed="false" data-mode="inverse">반전형</button>
+    <button aria-pressed="false" data-mode="grid">그리드</button>
+   </div>
+  </div>
+  <div class="marks" data-mode="original">
+   <article>
+    <button class="display" aria-label="가로형 로고 크게 보기"><img class="wide" src="logos/hanbom-fulllogo.svg" alt="한봄고등학교 가로형 로고"><svg><use href="#expand"/></svg></button>
+    <div class="caption"><h3>가로형 로고</h3><a href="logos/hanbom-fulllogo.svg" download aria-label="가로형 로고 SVG 다운로드">SVG<svg><use href="#down"/></svg></a></div>
+    <p>방패형 교표 옆에 한글과 영문 교명을 두 줄로 배치했습니다.</p>
+   </article>
+   <article>
+    <button class="display" aria-label="방패형 교표 크게 보기"><img src="logos/hanbom-emblem.svg" alt="방패 안에 잎과 1980을 담은 교표"><svg><use href="#expand"/></svg></button>
+    <div class="caption"><h3>방패형 교표</h3><a href="logos/hanbom-emblem.svg" download aria-label="방패형 교표 SVG 다운로드">SVG<svg><use href="#down"/></svg></a></div>
+    <p>네 방향으로 펼쳐진 잎 아래에 숫자 1980을 새겼습니다.</p>
+   </article>
+   <article>
+    <button class="display" aria-label="원형 교표 크게 보기"><img class="round" src="logos/habbom-kremblem.svg" alt="한글 문양과 영문 교명이 있는 원형 교표"><svg><use href="#expand"/></svg></button>
+    <div class="caption"><h3>원형 교표</h3><a href="logos/habbom-kremblem.svg" download aria-label="원형 교표 SVG 다운로드">SVG<svg><use href="#down"/></svg></a></div>
+    <p>원 안에 한글 문양을 담고, 둘레를 따라 영문 교명과 두 송이의 꽃을 놓았습니다.</p>
+   </article>
+  </div>
+  <p class="note" id="modeNote" hidden>반전형과 그리드는 화면 예시입니다. 다운로드 파일은 원본 SVG입니다.</p>
+ </section>
+ <section id="colors" class="section wrap split">
+  <div class="about"><p class="tag" lang="en">Color</p><h2>상징 색상</h2>
+   <p>교표의 잎과 교명의 획은 같은 자줏빛입니다. 세 로고의 원본에서 읽은 색상값을 복사해 사용하세요.</p>
+  </div>
+  <div class="palette">
+   <div class="ink">
+    <h3 lang="en">Hanbom Burgundy</h3>
+    <img src="logos/hanbom-emblem.svg" alt="">
+    <div class="values">
+     <button data-copy="#A62052" aria-label="HEX 색상값 복사"><small>HEX</small>#A62052<svg><use href="#copy"/></svg></button>
+     <button data-copy="rgb(166, 32, 82)" aria-label="RGB 색상값 복사"><small>RGB</small>166, 32, 82<svg><use href="#copy"/></svg></button>
+    </div>
+   </div>
+   <div class="secondary"><button data-copy="#FFFFFF">White <span>#FFFFFF</span><svg><use href="#copy"/></svg></button>
+   <button data-copy="#B6B6B6">Gray <span>#B6B6B6</span><svg><use href="#copy"/></svg></button></div>
+  </div>
+ </section>
+ <section id="type" class="section wrap">
+  <div class="section-head"><div><p class="tag" lang="en">Typography</p><h2>한봄체</h2></div>
+   <a class="outline" href="fonts/HanbomDisplay.ttf" download>한봄체 TTF<svg><use href="#down"/></svg></a>
+  </div>
+  <p class="type-info">교명에서 가져온 둥근 모서리와 위로 올라붙은 ㅏ의 짧은 획이 특징입니다.<br>한글 2,350자를 담은 제목용 서체 시안으로, 아래에 원하는 문구를 써 볼 수 있습니다.</p>
+  <div class="tester">
+   <div class="tools">
+    <div class="swatches" role="group" aria-label="글자 색상">
+     <button aria-label="자주색" aria-pressed="true" data-color="#a62052"></button>
+     <button aria-label="검정색" aria-pressed="false" data-color="#242125"></button>
+    </div>
+    <label><span class="sr">글자 크기</span><input type="range" id="size" min="24" max="136" value="80"><output for="size">80px</output></label>
+    <button id="reset" aria-label="미리보기 초기화"><svg><use href="#restart"/></svg></button>
+   </div>
+   <textarea id="sample" rows="1" maxlength="120" spellcheck="false" aria-label="한봄체로 미리 볼 문구" placeholder="문구를 입력하세요">한봄고등학교</textarea>
+   <div class="bottom"><span id="support" role="status"></span><span id="length"></span></div>
+  </div>
+  <details id="repertoire">
+   <summary>한봄체 글자표 <span>KS X 1001 · 2,350자</span></summary>
+   <div class="char-header"><input type="search" id="find" aria-label="글자표 검색" placeholder="글자 찾기" maxlength="24"><span id="resultCount" role="status"></span></div>
+   <div id="characters" tabindex="0" aria-label="한봄체에 포함된 글자"></div>
+  </details>
+ </section>
+</main>
+<footer><div class="wrap">
+ <div><strong>한봄고등학교 아이덴티티</strong><p>제공된 로고를 바탕으로 만든 비공식 디자인 아카이브입니다.<br>학교 상징을 사용하기 전에 학교의 사용 기준을 확인해 주세요.</p></div>
+ <div class="links"><a href="https://github.com/hslcrb/hanbom-identities/blob/main/docs/devlog.md" target="_blank" rel="noopener">개발기<svg><use href="#ext"/></svg></a><a href="https://github.com/hslcrb/hanbom-identities" target="_blank" rel="noopener">GitHub<svg><use href="#ext"/></svg></a><a class="circle" href="#intro" aria-label="맨 위로"><svg><use href="#up"/></svg></a></div>
+</div></footer>
+<dialog id="viewer" aria-labelledby="viewTitle">
+ <div class="dialog-title"><h2 id="viewTitle">로고 크게 보기</h2><button class="close" aria-label="닫기"><svg><use href="#cross"/></svg></button></div>
+ <div class="display" id="preview"><img alt=""></div>
+ <div class="dialog-bottom"><label>확대<input aria-label="확대 비율" id="zoom" type="range" min="100" max="300" step="10" value="100"></label>
+ <a class="primary" download id="single">원본 SVG<svg><use href="#down"/></svg></a></div>
+</dialog>
+<dialog id="downloads" aria-labelledby="downloadTitle">
+ <div class="dialog-title"><h2 id="downloadTitle">자료 다운로드</h2><button class="close" aria-label="닫기"><svg><use href="#cross"/></svg></button></div>
+ <a download href="logos/hanbom-fulllogo.svg">가로형 로고<span>SVG</span><svg><use href="#down"/></svg></a>
+ <a download href="logos/hanbom-emblem.svg">방패형 교표<span>SVG</span><svg><use href="#down"/></svg></a>
+ <a download href="logos/habbom-kremblem.svg">원형 교표<span>SVG</span><svg><use href="#down"/></svg></a>
+ <a download href="fonts/HanbomDisplay.ttf">한봄체 설치용<span>TTF</span><svg><use href="#down"/></svg></a>
+ <a download href="fonts/HanbomDisplay.woff2">한봄체 웹용<span>WOFF2</span><svg><use href="#down"/></svg></a>
+ <a class="primary" href="Hanbom-Identity.zip" download>로고와 서체 모두 받기 (ZIP)<svg><use href="#down"/></svg></a>
+ <a class="models" href="https://github.com/hslcrb/hanbom-identities/tree/main/art" target="_blank" rel="noopener">블렌더 3D 작업 파일 보기<svg><use href="#ext"/></svg></a>
+</dialog>
+<div id="toast" role="status"></div>
+</body></html>

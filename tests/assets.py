@@ -1,0 +1,50 @@
+"""Cloudflare Pages build check, using only the Python standard library."""
+from pathlib import Path
+from hashlib import sha256
+from html.parser import HTMLParser
+from zipfile import ZipFile
+from urllib.parse import urlsplit
+import re
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[1]
+site = root / 'public'
+subprocess.run([sys.executable,str(root/'type/check.py')],check=True)
+ids, files, fragments = set(), set(), set()
+
+
+class References(HTMLParser):
+    def handle_starttag(self, tag, attrs):
+        for key, val in attrs:
+            if key=='id':
+                assert val not in ids, val
+                ids.add(val)
+            if key in ['href','src'] and not urlsplit(val).scheme:
+                if val.startswith('#'):
+                    fragments.add(val[1:])
+                else:
+                    files.add(val)
+
+
+References().feed((site/'index.html').read_text('utf8'))
+assert fragments <= ids, fragments - ids
+files.update(re.findall(r'url\(([^)]+)\)',(site/'style.css').read_text('utf8')))
+files.add('characters.txt')
+for name in files:
+    assert (site/name).stat().st_size > 0, name
+for record in (root/'docs/logo-checksums.txt').read_text().splitlines():
+    digest, path = record.split()
+    assert sha256((root/path).read_bytes()).hexdigest() == digest, path
+for scene in ['book','shield','seal']:
+    picture = (site/'images'/(scene+'.webp')).read_bytes()
+    assert picture[8:12] == b'WEBP'
+    assert (root/'art'/(scene+'.blend')).stat().st_size > 100000
+letters = ''.join(line[0] for f in sorted((root/'type').glob('*.glyphs')) for line in f.read_text().splitlines())
+assert (site/'characters.txt').read_text() == letters
+with ZipFile(site/'Hanbom-Identity.zip') as bundle:
+    assert set(bundle.namelist()) == {'characters.txt','fonts/HanbomDisplay.ttf','fonts/HanbomDisplay.woff2',
+                                     'logos/hanbom-fulllogo.svg','logos/hanbom-emblem.svg','logos/habbom-kremblem.svg'}
+    for name in bundle.namelist():
+        assert bundle.read(name)==(site/name).read_bytes(), name
+print('Local references, logo checksums, WebP headers, character list and downloads passed.')
