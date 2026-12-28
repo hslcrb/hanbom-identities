@@ -1,0 +1,46 @@
+# Cloudflare Pages 배포 기록
+
+## 연결한 항목
+
+| 설정 | 값 |
+| --- | --- |
+| 프로젝트 | hanbom-identities |
+| 소스 | GitHub · hslcrb/hanbom-identities |
+| 운영 브랜치 | main |
+| 자동 배포 | 운영 브랜치 푸시마다 실행 |
+| 미리보기 브랜치 | 사용 안 함 |
+| 시작 디렉터리 | 저장소 루트 |
+| 빌드 명령 | `python3 tests/assets.py && node --check public/main.js` |
+| 출력 디렉터리 | `public` |
+| Pages 기본 주소 | [hanbom-identities.pages.dev](https://hanbom-identities.pages.dev/) |
+| 사용자 지정 주소 | [info.hanbom.bi.rhee.life](https://info.hanbom.bi.rhee.life/) |
+| DNS | CNAME → hanbom-identities.pages.dev · 프록시 사용 |
+
+Cloudflare에 이미 연결된 GitHub 계정을 사용했다. Git 저장소에 배포 토큰을 저장할 필요가 없다. 빌드 단계에서 Blender나 폰트 편집기를 실행하지 않는다. 배포가 빨라지고 검수한 결과물을 그대로 전송할 수 있다. 원고나 장면을 바꾼 경우 최종 파일도 관련 명령으로 갱신해서 함께 커밋한다.
+
+## 처음 배포할 때 실제로 확인한 일
+
+1. 프로젝트 이름과 요청 호스트에서 기존 프로젝트, DNS 레코드, Workers 사용자 지정 도메인이 겹치지 않는지 조회했다. 사용 중인 항목이 없어 새 프로젝트를 만들었다.
+2. GitHub 소스와 main을 등록하고 초기 배포 목록이 비어 있음을 확인했다. [b3bf627](https://github.com/hslcrb/hanbom-identities/commit/b3bf627)로 첫 배포를 요청했다. Pages에서 사용자 지정 도메인을 먼저 등록하고 프록시를 통하는 CNAME을 더했다.
+3. 첫 배포 ID는 `10825603-3af5-4977-812c-5d97165ec852`다. Pages가 2026년 12월 28일 12시 54분 30초 UTC에 성공을 반환했다. 처음에는 기본 주소만 열렸고 사용자 지정 도메인은 소유 확인 직후에도 HTTP 검증 대기 상태였다. 이후 도메인·소유 확인·HTTP 검증 세 값이 모두 active가 되었다.
+4. 작업 컴퓨터에서 공개 사이트로 직접 보낸 curl 요청은 네트워크 프록시가 CONNECT 단계에서 403으로 차단했다. 이 결과는 웹사이트가 돌려준 상태 코드로 볼 수 없다. Cloudflare Browser Rendering에서 두 주소를 별도로 열어 제목과 표시 문구, 파일 링크를 확인했다. 실제 사용자 지정 주소에서 아래 열 개 파일을 다시 요청했다.
+
+| 파일 | HTTP | 바이트 |
+| --- | ---: | ---: |
+| HanbomDisplay.ttf | 200 | 384,812 |
+| HanbomDisplay.woff2 | 200 | 75,644 |
+| hanbom-fulllogo.svg | 200 | 17,996 |
+| hanbom-emblem.svg | 200 | 7,422 |
+| habbom-kremblem.svg | 200 | 14,228 |
+| Hanbom-Identity.zip | 200 | 206,661 |
+| shield.webp | 200 | 366,970 |
+| book.webp | 200 | 266,810 |
+| seal.webp | 200 | 553,984 |
+| characters.txt | 200 | 7,050 |
+
+## 문제가 있을 때
+
+- 배포가 시작되지 않으면 Pages의 Git 연결, 운영 브랜치와 자동 배포 옵션을 확인한다. 이 설정은 Cloudflare에 저장돼 있다. 저장소만 복제할 경우 새 프로젝트에 다시 연결한다.
+- 검사가 실패하면 Pages 빌드 로그의 상대 경로를 찾고 해당 커밋에서 기본 검사 명령을 실행한다. 파일이 낡았다면 원고와 개별 파일, ZIP을 대조한다.
+- 기본 주소가 동작하고 사용자 지정 주소만 실패하면 CNAME 대상, 인증서 검증 상태, 해당 호스트에 적용되는 규칙을 확인한다.
+- 긴급히 원복할 때는 Pages에서 직전 성공 배포로 되돌릴 수 있다. 이후 원인을 바로잡는 커밋을 main에 반영해 다음 푸시와 운영 상태를 다시 맞춘다.

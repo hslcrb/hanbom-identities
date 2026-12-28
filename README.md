@@ -1,2 +1,35 @@
-# hanbom-identities
-한봄 상징
+# 한봄고등학교 아이덴티티
+
+[웹사이트](https://info.hanbom.bi.rhee.life/) · [로고와 한봄체 다운로드](https://info.hanbom.bi.rhee.life/Hanbom-Identity.zip) · [개발기](docs/devlog.md)
+
+![Blender에서 자수로 만든 한봄고등학교 방패형 교표](public/images/shield.webp)
+
+한봄고등학교의 세 가지 로고와 상징색, 교명의 글자에서 출발한 한봄체를 살펴보는 비공식 디자인 아카이브다. 원본 SVG가 가진 형태와 색상을 기준으로 삼았다. 서체, 배경 전환 예시와 블렌더 장면은 이 프로젝트에서 만든 시안이다. 학교의 공식 사용 지침과 권리는 별도로 확인해야 한다.
+
+| 자료 | 바로가기 |
+| --- | --- |
+| 로고 원본 | [가로형](public/logos/hanbom-fulllogo.svg) · [방패형](public/logos/hanbom-emblem.svg) · [원형](public/logos/habbom-kremblem.svg) |
+| 한봄체 | [설치용 TTF](public/fonts/HanbomDisplay.ttf) · [웹용 WOFF2](public/fonts/HanbomDisplay.woff2) · [2,350자 명부](public/characters.txt) |
+| 글꼴 제작 | [자모 원도와 음절별 배치](type/) · [교정 전후](docs/glyph-review.md) |
+| Blender 4.3.2 | [자수](art/shield.blend) · [종이 압인](art/seal.blend) · [천 표지](art/book.blend) · [렌더링 명령](art/) |
+| 본문용 서체 | [Pretendard Variable 1.3.9](https://github.com/orioncactus/pretendard/tree/v1.3.9) · [SIL OFL 1.1](public/fonts/Pretendard-LICENSE.txt) |
+
+## 실행과 점검
+
+웹 폴더가 바로 배포 단위다. 루트에서 다음을 실행하고 [로컬 웹사이트](http://127.0.0.1:3000/)를 연다.
+
+```sh
+python3 -m http.server 3000 --bind 127.0.0.1 --directory public
+```
+
+기본 검사는 Python 3과 Node.js만 필요하다.
+
+```sh
+python3 tests/assets.py && node --check public/main.js
+```
+
+글꼴 검증은 [서체 도구 설치](type/README.md)를 마친 뒤 `python3 type/verify.py`로 수행한다. 화면 검사는 Python Playwright와 Chromium을 설치한 뒤 `python3 tests/browser.py`로 실행한다. 이 명령은 임시 로컬 서버를 직접 시작한다. URL을 뒤에 붙이면 해당 사이트를 검사한다.
+
+## 자동 배포
+
+Cloudflare Pages 프로젝트 `hanbom-identities`가 GitHub의 이 저장소를 직접 구독한다. `main`에 푸시하면 기본 검사를 통과한 `public/`이 [서비스 주소](https://info.hanbom.bi.rhee.life/)로 배포된다. 빌드 명령은 위 기본 검사와 같다. [배포 운영 기록](docs/deployment.md)에서 도메인과 오류 점검 방법을 확인할 수 있다.
