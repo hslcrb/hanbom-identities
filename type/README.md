@@ -16,3 +16,10 @@ python type/compile.py
 ```
 
 설치용 [TTF](../public/fonts/HanbomDisplay.ttf)와 웹용 [WOFF2](../public/fonts/HanbomDisplay.woff2)는 같은 원고를 사용한다. 지원 범위는 KS X 1001 완성형 한글 2,350자와 공백이다. 영문, 기호, 낱자, 나머지 현대 한글 음절은 다른 폰트와 조합한다. 인쇄나 학교 명의의 자료에 쓰기 전에는 사용 권한과 승인을 별도로 확인해야 한다.
+
+기존 원고의 교정이 끝나면 다음 순서로 다운로드 패키지를 교체하고 파일을 대조한다.
+
+```sh
+(cd public && zip -X Hanbom-Identity.zip logos/*.svg fonts/HanbomDisplay.* characters.txt)
+python type/verify.py
+```
