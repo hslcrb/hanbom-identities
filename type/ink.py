@@ -34,8 +34,15 @@ def outline(spec):
         for step in re.findall(r"Q[0-9]{8}|C[0-9]{12}|[0-9]{4}|Z", path[4:]):
             cmd = {"Q": p.quadTo, "C": p.cubicTo, "Z": p.close}.get(step[0], p.lineTo)
             cmd(*map(int, re.findall("[0-9]{2}", step)))
-    p.stroke(width, pathops.LineCap.BUTT_CAP, pathops.LineJoin.MITER_JOIN, 2)
+    # Skia can flatten a small counter to four quadratics at 100 units/em.
+    # Expand the same pen at a higher resolution before returning its outline.
+    scale = 4 if path.startswith("O") else 1
+    if scale != 1:
+        p = p.transform(scaleX=scale, scaleY=scale)
+    p.stroke(width * scale, pathops.LineCap.BUTT_CAP, pathops.LineJoin.MITER_JOIN, 2)
     p.convertConicsToQuads(0.025)
+    if scale != 1:
+        return p.transform(scaleX=1 / scale, scaleY=1 / scale)
     return p
 
 

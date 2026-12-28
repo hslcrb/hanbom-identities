@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>한봄체 글자 비교 · 한봄고등학교 아이덴티티</title>
+  <meta name="description" content="한봄고등학교 로고의 여섯 글자와 한봄체 2,350자를 한 글자씩 같은 크기로 비교해 보세요.">
+  <meta name="theme-color" content="#a62052">
+  <link rel="icon" href="logos/hanbom-emblem.svg">
+  <link rel="stylesheet" href="style.css?v=0.400">
+  <link rel="stylesheet" href="proof.css?v=0.400">
+  <script src="proof.js?v=0.400" defer></script>
+</head>
+<body class="proof">
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="한봄고등학교 아이덴티티 처음으로"><img src="logos/hanbom-fulllogo.svg" alt="한봄고등학교"></a>
+    <a class="back" href="./#type"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m7 7-7-7 7-7"/></svg>한봄체 소개</a>
+  </div>
+</header>
+<main class="wrap">
+  <p id="notice" role="status">한봄체를 불러오는 중입니다.</p>
+  <noscript>글자를 비교하려면 자바스크립트를 켜 주세요.</noscript>
+  <div id="inspection" hidden>
+    <div class="intro-row">
+      <h1>한봄체 글자 비교</h1>
+      <form id="jump" role="search">
+        <label for="query" class="sr">한글 한 글자 또는 1부터 2350까지의 번호</label>
+        <input id="query" placeholder="글자 또는 번호" maxlength="8" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-describedby="feedback">
+        <button type="submit" class="primary">찾기</button>
+      </form>
+    </div>
+    <p id="feedback" role="alert"></p>
+    <div class="sheet">
+      <div class="settings">
+        <div class="originals" role="group" aria-label="비교할 원본 글자 선택">
+          <span>원본 선택</span>
+          <button aria-pressed="true">한</button><button aria-pressed="false">봄</button><button aria-pressed="false">고</button><button aria-pressed="false">등</button><button aria-pressed="false">학</button><button aria-pressed="false">교</button>
+        </div>
+        <div class="adjust">
+          <label>크기<input type="range" id="size" min="50" max="100" value="92"><output for="size"></output></label>
+          <label><input type="checkbox" id="guides" checked>격자</label>
+        </div>
+      </div>
+      <div class="specimens">
+        <figure>
+          <figcaption>원본 교명 <b id="original"></b></figcaption>
+          <svg class="character" viewBox="0 0 1000 1000" aria-hidden="true"><text x="0" y="880"></text></svg>
+        </figure>
+        <figure>
+          <figcaption>한봄체 <b id="letter"></b> <span id="code"></span></figcaption>
+          <svg class="character" viewBox="0 0 1000 1000" aria-hidden="true"><text x="0" y="880"></text></svg>
+        </figure>
+      </div>
+      <div class="paging">
+        <button id="previous" class="outline" aria-label="이전 글자" aria-keyshortcuts="ArrowLeft"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m7 7-7-7 7-7"/></svg>이전<span></span></button>
+        <p role="status" aria-atomic="true"><span class="sr" id="announcement"></span><strong id="position"></strong> / 2,350</p>
+        <button id="next" class="outline" aria-label="다음 글자" aria-keyshortcuts="ArrowRight">다음<span></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <p class="hint">원본을 고르고 버튼이나 좌우 방향키로 글자를 넘겨 보세요. 지금 주소를 복사하면 같은 두 글자를 다시 볼 수 있습니다.</p>
+  </div>
+</main>
+</body>
+</html>

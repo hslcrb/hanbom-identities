@@ -32,7 +32,14 @@ References().feed((site/'index.html').read_text('utf8'))
 assert fragments <= ids, fragments - ids
 files.update(urlsplit(url).path for url in re.findall(r'url\(([^)]+)\)',(site/'style.css').read_text('utf8')))
 files.add('characters.txt')
-assert 'Hanbom-Proof.pdf' in files and (site/'Hanbom-Proof.pdf').read_bytes().startswith(b'%PDF-')
+for proof in ('Hanbom-Proof.pdf', 'Hanbom-Proof-Large.pdf'):
+    assert proof in files and (site/proof).read_bytes().startswith(b'%PDF-')
+assert 'proof.html' in files
+ids.clear()
+fragments.clear()
+References().feed((site/'proof.html').read_text('utf8'))
+assert fragments <= ids and {'proof.css', 'proof.js'} <= files
+files.discard('./')
 for name in files:
     assert (site/name).stat().st_size > 0, name
 for record in (root/'docs/logo-checksums.txt').read_text().splitlines():

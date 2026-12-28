@@ -1,5 +1,6 @@
 """Verify the pen drawings, both font files, their enclosed spaces and downloads."""
 
+from math import hypot
 from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import ZipFile
@@ -7,6 +8,7 @@ import re
 
 import pathops
 from fontTools.misc.arrayTools import calcBounds
+from fontTools.pens.basePen import BasePen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
@@ -22,7 +24,7 @@ source = check()
 original = dict(artwork())
 cmap = ttf.getBestCmap()
 assert set(cmap) == set(map(ord, CHARS + " ")) and cmap == woff.getBestCmap()
-assert ttf["name"].getDebugName(5) == woff["name"].getDebugName(5) == "Version 0.300"
+assert ttf["name"].getDebugName(5) == woff["name"].getDebugName(5) == "Version 0.400"
 
 
 def geometry(g):
@@ -117,6 +119,7 @@ for ch in CHARS:
         _, glyph = read_row(" ".join([ch, *paths]))
         assert key == geometry(truetype(glyph)), ch
         holes = list(counters(a))
+        assert all(min(X - x, Y - y) >= 40 for x, y, X, Y in holes), ch
         check_white_space(ch, holes)
         repeats += check_repeats(ch, paths)
         branches += check_branches(ch, paths, a)
@@ -186,3 +189,85 @@ with ZipFile(public / "Hanbom-Glyphs.zip") as bundle:
         glyphs[cmap[ord(char)]].draw(TransformPen(path, (1, 0, 0, -1, 0, 880)))
         assert exported.attrib["d"] == path.getCommands(), char
 print("2,350 standalone SVG paths match TTF contours.")
+
+# Inspect pairs within each complete drawing. Some syllables contain two pairs.
+def dimensions(strokes):
+    path = pathops.Path()
+    for stroke in strokes:
+        path.addPath(outline(stroke))
+    left, top, right, bottom = path.bounds
+    return round(right - left, 2), round(bottom - top, 2)
+
+
+def pairs(ch, p):
+    first, rem = divmod(ord(ch) - 0xAC00, 588)
+    last = rem % 28
+    if first in (1, 4, 17):  # ㄲ, ㄸ, or the two horizontal bars of ㅍ
+        yield p[:1], p[1:2]
+    elif first in (8, 10):  # ㅃ, ㅆ
+        yield p[:2], p[2:4]
+    elif first == 13:  # ㅉ
+        yield p[:1] + p[2:4], p[1:2] + p[4:6]
+    if last == 2:
+        yield p[-2:-1], p[-1:]
+    elif last == 20:
+        yield p[-4:-2], p[-2:]
+    elif last == 26:  # ㅍ, bars may be drawn before or around the uprights
+        bars = [s for s in p[-4:] if s[-6:-4] == s[-2:]]
+        assert len(bars) == 2, ch
+        yield bars[:1], bars[1:]
+
+
+pair_count = 0
+for ch, paths in source.items():
+    for a, b in pairs(ch, paths):
+        assert dimensions(a) == dimensions(b), (ch, dimensions(a), dimensions(b))
+        pair_count += 1
+assert pair_count == 691
+print("Matched width and height in 691 pairs, including the top and bottom bars of ㅍ.")
+
+
+# A nearly square counter can still have the right horizontal and vertical diameters.
+# Sample each quadratic after TrueType quantization, including implied on-curve points.
+
+
+class CircleCheck(BasePen):
+    def __init__(self):
+        super().__init__(None)
+        self.contours = []
+
+    def _moveTo(self, p):
+        self.contours.append([p])
+
+    def _lineTo(self, p):
+        self.contours[-1].append(p)
+
+    def _qCurveToOne(self, control, end):
+        start = self.contours[-1][-1]
+        for i in range(1, 9):
+            t = i / 8
+            self.contours[-1].append(tuple(
+                (1-t)**2 * a + 2*(1-t)*t * b + t**2 * c
+                for a, b, c in zip(start, control, end)
+            ))
+
+
+deviations = {}
+for ch, paths in source.items():
+    for spec in paths:
+        if "O" not in spec:
+            continue
+        width, _, ring = spec.partition("O")
+        x, y, diameter = map(int, re.findall(r"\d{2}", ring))
+        radius = 5 * diameter - 10 * float(width[:-1] or 12)
+        pen = CircleCheck()
+        glyphs[cmap[ord(ch)]].draw(pen)
+        error = min(
+            max(abs(hypot(a - 10*x, b - 880 + 10*y) - radius) for a, b in contour)
+            for contour in pen.contours
+        )
+        deviations[ch, spec] = error
+assert len(deviations) == 629
+worst = max(deviations, key=deviations.get)
+print("Maximum radial deviation of 629 inner circles (1000 UPM):", worst, deviations[worst])
+assert deviations[worst] < 1

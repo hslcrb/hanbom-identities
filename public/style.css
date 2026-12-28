@@ -1,5 +1,5 @@
 @font-face{font-family:Pretendard;src:url(fonts/PretendardVariable.woff2) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:Hanbom;src:url(fonts/HanbomDisplay.woff2?v=0.300) format('woff2');font-display:swap}
+@font-face{font-family:Hanbom;src:url(fonts/HanbomDisplay.woff2?v=0.400) format('woff2');font-display:swap}
 :root{--wine:#a62052;--text:#222023;--muted:#69656a;--line:#e6e4e5;--paper:#f7f6f6;--bar:82px;scroll-behavior:smooth;scroll-padding-top:var(--bar);accent-color:var(--wine)}
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
@@ -122,7 +122,8 @@ textarea{resize:none;color:var(--wine);min-height:1.38em;max-height:450px;border
 .bottom{gap:16px;padding:16px 26px;color:var(--muted);font-size:14px}
 #length{white-space:nowrap}
 details{margin-top:22px}
-.proof-link{display:inline-flex;font-size:15px;font-weight:600;gap:6px;color:var(--wine);margin-top:12px}
+.proof-links{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center}
+.proof-link{display:inline-flex;align-items:center;font-size:15px;font-weight:600;gap:6px;color:var(--wine);margin-top:12px}
 .proof-link:hover{text-decoration:underline;text-underline-offset:4px}
 .proof-link svg{width:17px;height:17px}
 summary{display:flex;align-items:center;gap:14px;cursor:pointer;padding:18px 0;font-size:21px;font-weight:650}
