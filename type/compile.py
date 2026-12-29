@@ -1,7 +1,8 @@
-"""Package complete drawings in TrueType and WOFF2. No layout or component stage."""
+"""Package complete drawings in TrueType and WOFF2. Add pair positioning after converting outlines."""
 
 from check import check, CHARS, LOGO
 from ink import load, PAPER
+from kerning import add_kerning
 from pathlib import Path
 from xml.etree import ElementTree
 import pathops
@@ -83,13 +84,13 @@ def compile_font():
         dict(
             familyName={"en": "Hanbom Display", "ko": "한봄체"},
             styleName="Regular",
-            uniqueFontIdentifier="0.500;HanbomDisplay-Regular",
+            uniqueFontIdentifier="0.600;HanbomDisplay-Regular",
             fullName="Hanbom Display Regular",
             psName="HanbomDisplay-Regular",
-            version="Version 0.500",
+            version="Version 0.600",
         )
     )
-    fb.font["head"].fontRevision = 0.5
+    fb.font["head"].fontRevision = 0.6
     fb.setupOS2(
         sTypoAscender=900,
         sTypoDescender=-160,
@@ -100,6 +101,7 @@ def compile_font():
         fsSelection=64,
     )
     fb.setupPost()
+    add_kerning(fb.font)
     fb.font["head"].created = fb.font["head"].modified = 3881260800
     fb.font.recalcTimestamp = False
     DEST.mkdir(exist_ok=True)

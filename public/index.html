@@ -13,8 +13,8 @@
   <link rel="icon" href="logos/hanbom-emblem.svg">
   <link rel="preload" href="images/shield.webp" as="image">
   <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=0.500">
-  <script src="main.js?v=0.500" defer></script>
+  <link rel="stylesheet" href="style.css?v=0.600">
+  <script src="main.js?v=0.600" defer></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -108,7 +108,7 @@
  </section>
  <section id="type" class="section wrap">
   <div class="section-head"><div><p class="tag" lang="en">Typography</p><h2>한봄체</h2></div>
-   <a class="outline" href="fonts/HanbomDisplay.ttf?v=0.500" download>한봄체 TTF<svg><use href="#down"/></svg></a>
+   <a class="outline" href="fonts/HanbomDisplay.ttf?v=0.600" download>한봄체 TTF<svg><use href="#down"/></svg></a>
   </div>
   <p class="type-info">교명에서 가져온 둥근 모서리와 위로 올라붙은 ㅏ의 짧은 획이 특징입니다.<br>한글 2,350자를 담은 제목용 서체입니다. 아래에서 예시를 고르거나 직접 써 보세요.</p>
   <div class="tester">
@@ -122,6 +122,8 @@
    </div>
    <div class="examples" role="group" aria-label="미리보기 예시">
     <button data-example="한봄고등학교" aria-pressed="true">교명</button>
+    <button data-example="시씨상쌍장짱" aria-pressed="false">시·씨 비교</button>
+    <button data-example="시장 쌍수 글씨" aria-pressed="false">글자 사이</button>
     <button data-example="앙옹항홍황흥" aria-pressed="false">두 원</button>
     <button data-example="곡논룰몸붑숫" aria-pressed="false">위아래 자음</button>
     <button data-example="싸쎄씨짜째찌" aria-pressed="false">쌍자음</button>
@@ -133,7 +135,10 @@
     <div id="reference" hidden><span>원본 교명</span><strong>한봄고등학교</strong></div>
     <div class="entry"><label for="sample">직접 입력</label><textarea id="sample" rows="1" maxlength="120" spellcheck="false" aria-label="한봄체로 미리 볼 문구" placeholder="문구를 입력하세요">한봄고등학교</textarea></div>
    </div>
-   <label class="compare"><input id="compare" type="checkbox" aria-controls="reference">원본 교명과 비교</label>
+   <div class="compare">
+    <label><input id="compare" type="checkbox" aria-controls="reference">원본 교명과 비교</label>
+    <label><input id="kerning" type="checkbox" checked aria-controls="sample reference">커닝 적용</label>
+   </div>
    <div class="bottom"><span id="support" role="status"></span><span id="length"></span></div>
   </div>
   <details id="repertoire">
@@ -143,9 +148,9 @@
    <div id="characters" tabindex="0" aria-label="한봄체에 포함된 글자"></div>
   </details>
   <div class="proof-links">
-   <a class="proof-link" href="proof.html#차/한">한 글자씩 확대 비교<svg><use href="#ext"/></svg></a>
-   <a class="proof-link" href="Hanbom-Proof.pdf?v=0.500" target="_blank" rel="noopener">교정 전후와 전체 글자표 (PDF)<svg><use href="#ext"/></svg></a>
-   <a class="proof-link" href="Hanbom-Proof-Large.pdf?v=0.500" target="_blank" rel="noopener">원본 여섯 글자와 나란히 보기 (PDF)<svg><use href="#ext"/></svg></a>
+   <a class="proof-link" href="proof.html#씨/한">한 글자씩 확대 비교<svg><use href="#ext"/></svg></a>
+   <a class="proof-link" href="Hanbom-Proof.pdf?v=0.600" target="_blank" rel="noopener">교정 전후와 전체 글자표 (PDF)<svg><use href="#ext"/></svg></a>
+   <a class="proof-link" href="Hanbom-Proof-Large.pdf?v=0.600" target="_blank" rel="noopener">원본 여섯 글자와 나란히 보기 (PDF)<svg><use href="#ext"/></svg></a>
   </div>
  </section>
 </main>
@@ -164,12 +169,12 @@
  <a download href="logos/hanbom-fulllogo.svg">가로형 로고<span>SVG</span><svg><use href="#down"/></svg></a>
  <a download href="logos/hanbom-emblem.svg">방패형 교표<span>SVG</span><svg><use href="#down"/></svg></a>
  <a download href="logos/habbom-kremblem.svg">원형 교표<span>SVG</span><svg><use href="#down"/></svg></a>
- <a download href="fonts/HanbomDisplay.ttf?v=0.500">한봄체 설치용<span>TTF</span><svg><use href="#down"/></svg></a>
- <a download href="fonts/HanbomDisplay.woff2?v=0.500">한봄체 웹용<span>WOFF2</span><svg><use href="#down"/></svg></a>
- <a download href="Hanbom-Proof.pdf?v=0.500">한봄체 교정표<span>PDF · 27쪽</span><svg><use href="#down"/></svg></a>
- <a download href="Hanbom-Proof-Large.pdf?v=0.500">한봄체 확대 교정표<span>PDF · 470쪽</span><svg><use href="#down"/></svg></a>
- <a download href="Hanbom-Glyphs.zip?v=0.500">글자별 윤곽 2,350개<span>SVG · ZIP</span><svg><use href="#down"/></svg></a>
- <a class="primary" href="Hanbom-Identity.zip?v=0.500" download>로고와 서체 모두 받기 (ZIP)<svg><use href="#down"/></svg></a>
+ <a download href="fonts/HanbomDisplay.ttf?v=0.600">한봄체 설치용<span>TTF</span><svg><use href="#down"/></svg></a>
+ <a download href="fonts/HanbomDisplay.woff2?v=0.600">한봄체 웹용<span>WOFF2</span><svg><use href="#down"/></svg></a>
+ <a download href="Hanbom-Proof.pdf?v=0.600">한봄체 교정표<span>PDF · 27쪽</span><svg><use href="#down"/></svg></a>
+ <a download href="Hanbom-Proof-Large.pdf?v=0.600">한봄체 확대 교정표<span>PDF · 470쪽</span><svg><use href="#down"/></svg></a>
+ <a download href="Hanbom-Glyphs.zip?v=0.600">글자별 윤곽 2,350개<span>SVG · ZIP</span><svg><use href="#down"/></svg></a>
+ <a class="primary" href="Hanbom-Identity.zip?v=0.600" download>로고와 서체 모두 받기 (ZIP)<svg><use href="#down"/></svg></a>
  <a class="models" href="https://github.com/hslcrb/hanbom-identities/tree/main/art" target="_blank" rel="noopener">블렌더 3D 작업 파일 보기<svg><use href="#ext"/></svg></a>
 </dialog>
 <div id="toast" role="status"></div>

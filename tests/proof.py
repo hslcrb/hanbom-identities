@@ -1,6 +1,7 @@
 """Check type size, baseline, reading order and font identity in a finished proof."""
 
 import argparse
+import json
 from pathlib import Path
 
 import pymupdf
@@ -54,33 +55,54 @@ def introduction(book):
     assert all(span["size"] == 38 for span in originals)
     assert all(len(span["text"]) == 7 for span in originals[1::2])
     comparisons = samples(book[1])
-    assert len(comparisons) == 11
+    assert len(comparisons) == 12
     # PyMuPDF may shorten a span's font name to 24 characters. Check the
     # complete subset names in the page resources before comparing spans.
     resources = {entry[3].split("+")[-1] for entry in book.get_page_fonts(1)}
-    assert {font, font + "-0400"} <= resources
-    examples = ["사자차시지치", "소조초수주추", "싸짜씨찌쏘쪼", "승증층숭중충", "옷낮꽃갔썼있"]
+    assert {font, font + "-0500"} <= resources
+    examples = ["시씨사싸상쌍", "지찌자짜장짱", "쌔째써쩌쎄쩨", "쏘쪼쑤쭈쓰쯔", "갔했썼있봤짰"]
+    measurements = json.loads((public / "guides.json").read_text(encoding="utf-8"))
+    guides = [d["rect"] for d in book[1].get_drawings() if abs(d["width"] - 0.55) < 0.001]
+    # Six single initials, eighteen double initials and six double finals.
+    assert len(guides) == (6 + 18 * 2 + 6 * 2) * 3
+    marks = iter(guides)
     for row, expected in enumerate(examples):
         before, after = comparisons[2 * row : 2 * row + 2]
-        assert before["font"].startswith(font + "-04") and after["font"] == font
+        assert before["font"].startswith(font + "-05") and after["font"] == font
         assert before["size"] == after["size"] == 42
         assert before["text"] == after["text"] == expected
         assert before["origin"][1] == after["origin"][1]
-    assert comparisons[-1]["font"] == font
-    guides = [d for d in book[1].get_drawings() if abs(d["width"] - 0.55) < 0.001]
-    # 30 examples, 6 double initials, 3 double finals. Split the line at ㅗ in 소·조·초.
-    assert len(guides) == (30 + 6 + 3) * 3 + 3
-    for item in guides:
-        rect = item["rect"]
-        assert 427 <= rect.x0 <= rect.x1 <= book[1].rect.width - 36
-        assert 162 < rect.y0 <= rect.y1 < 452
-    assert "0.400" in book[1].get_text() and "0.500" in book[1].get_text()
+        x, baseline = after["origin"]
+        scale = after["size"] / 1000
+        for col, char in enumerate(expected):
+            # 썼 and 짰 have four pairs. Only the two bottom pairs belong to this row.
+            for left, right, bottom, pen, *bar in measurements[char]:
+                if row == 4 and bottom < 800:
+                    continue
+                base, first, last = next(marks), next(marks), next(marks)
+                assert base.height == first.width == last.width == 0
+                assert abs(first.x0 - x - col * 64 - left * scale) < 0.01
+                assert abs(last.x0 - x - col * 64 - right * scale) < 0.01
+                assert abs(base.y0 - baseline - (bottom - 880) * scale) < 0.01
+                assert base.x0 < first.x0 < last.x0 < base.x1
+                top = bar[0] if bar else bottom - pen
+                for side in (first, last):
+                    assert 162 < side.y0 < baseline + (top - 880) * scale < base.y0 < side.y1 < 452
+    assert next(marks, None) is None
+    off, on = comparisons[-2:]
+    assert on["font"] == off["font"] == font
+    assert on["text"] == off["text"] == "시장 쌍수 글씨 쓰기"
+    assert on["size"] == off["size"] == 31
+    assert on["origin"][1] == off["origin"][1]
+    widths = [span["bbox"][2] - span["origin"][0] for span in (off, on)]
+    assert abs(widths[0] - widths[1] - 31 * (24 + 68 + 16 + 72) / 1000) < 0.01
+    assert "0.500" in book[1].get_text() and "0.600" in book[1].get_text()
 
 
 with pymupdf.open(args.pdf or public / default) as book:
     if args.large:
         assert len(book) == 470 and len(book.get_toc()) == 47
-        assert "한봄체 0.500" in book[0].get_text()
+        assert "한봄체 0.600" in book[0].get_text()
         for index, page in enumerate(book):
             start = index * 5
             data = letters[start : start + 5]

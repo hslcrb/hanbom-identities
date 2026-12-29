@@ -112,11 +112,14 @@ for (const swatch of all('[data-copy]')) swatch.onclick = async () => {
 };
 
 const text = $('#sample'), size = $('#size'), find = $('#find');
-const reference = $('#reference'), compare = $('#compare');
+const reference = $('#reference'), compare = $('#compare'), kerning = $('#kerning');
 const examples = all('[data-example]');
 let repertoire = '';
 const defaultSize = () => {
-  const line = text.value === examples.at(-1).dataset.example ? (innerWidth < 860 ? 8.8 : 14.65) : 6.15;
+  // Keep the scale fixed while toggling kerning. A syllable takes 1 em, a space 0.33 em.
+  const preset = examples.find(button => button.dataset.example === text.value);
+  const units = preset ? [...text.value].reduce((n, ch) => n + (ch === ' ' ? 0.33 : 1), 0) : 6;
+  const line = units > 8 && innerWidth < 860 ? 8.8 : units + 0.2;
   return Math.min(90,Math.floor((text.clientWidth-4)/line));
 };
 function updateSample() {
@@ -132,7 +135,7 @@ function updateSample() {
   const other = [...new Set([...text.value.normalize('NFC')].filter(ch => ch.trim() && !repertoire.includes(ch)))];
   $('#support').textContent = !repertoire ? '한글 2,350자 지원' : other.length
     ? '다른 글꼴로 표시되는 문자 · '+other.slice(0,12).join(' ')+(other.length>12?' …':'')
-    : '한봄체 0.500 · 한글 2,350자 지원';
+    : '한봄체 0.600 · 한글 2,350자 지원';
 }
 function renderTable() {
   const query = find.value.normalize('NFC').trim();
@@ -154,6 +157,7 @@ function fit() {
 $('#reset').onclick = () => {
   autoSize = true;
   compare.checked = false;
+  kerning.checked = true;
   reference.hidden = true;
   text.value = text.defaultValue;
   $('.swatches button').click();
@@ -163,6 +167,7 @@ compare.onchange = () => {
   reference.hidden = !compare.checked;
   fit();
 };
+kerning.onchange = updateSample;
 size.oninput = () => { autoSize = false; updateSample(); };
 for (const button of examples) button.onclick = () => {
   text.value = button.dataset.example;

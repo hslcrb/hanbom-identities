@@ -19,31 +19,23 @@ def branches(char, paths):
     first, rest = divmod(ord(char) - 0xAC00, 588)
     initial = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"[first]
     final = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"[rest % 28]
-    if initial in "ㅆㅉ" and paths[2 if initial == "ㅉ" else 0].startswith("F"):
+    if initial in "ㅆㅉ":
         offset = 2 if initial == "ㅉ" else 0
         for i in range(2):
             yield paths[offset + i], None, paths[i] if offset else None
-    elif initial in "ㅅㅆ":
+    elif initial == "ㅅ":
         yield paths[0], paths[1], None
-        if initial == "ㅆ":
-            yield paths[2], paths[3], None
     elif initial == "ㅈ":
         yield paths[1], paths[2], paths[0]
     elif initial == "ㅊ":
         yield paths[2], paths[3], paths[1]
-    elif initial == "ㅉ":
-        yield paths[2], paths[3], paths[0]
-        yield paths[4], paths[5], paths[1]
 
-    if final == "ㅆ" and paths[-1].startswith("F"):
+    if final == "ㅆ":
         yield paths[-2], None, None
         yield paths[-1], None, None
-        return
-    if final == "ㅆ":
-        yield paths[-4], paths[-3], None
-    if final in "ㅅㅆㄳㄽㅄ":
+    elif final in ("ㅅ", "ㄳ", "ㄽ", "ㅄ"):
         yield paths[-2], paths[-1], None
-    elif final in "ㅈㅊㄵ":
+    elif final in ("ㅈ", "ㅊ", "ㄵ"):
         yield paths[-2], paths[-1], paths[-3]
 
 
@@ -73,10 +65,23 @@ def cap(x, y, pen):
     return (10 * x, 880 - otRound(center + 5 * pen), 880 - otRound(center - 5 * pen))
 
 
+def coordinates(spec):
+    return [(int(x), int(y)) for x, y in re.findall(r"(\d{3})(\d{3})", spec)]
+
+
+def mirrored(char, first, second):
+    # The inner two arms are deliberately different from the outer two.
+    a, b = coordinates(first), coordinates(second)
+    total = a[4][0] + b[11][0]
+    assert a[11][0] < b[4][0], char
+    assert all(x + u == total and y == v for (x, y), (u, v)
+               in zip(a, reversed(b), strict=True)), (char, "mirror")
+
+
 def check_drawn_pair(char, contours, spec, bar):
     """Verify a filled contour against actual cap segments, including the two inner tips."""
     assert re.fullmatch(r"F\d{12}C\d{24}C\d{18}C\d{24}C\d{24}Z", spec), (char, spec)
-    pts = [(int(x), int(y)) for x, y in re.findall(r"(\d{3})(\d{3})", spec)]
+    pts = coordinates(spec)
     (stem_l, top), (stem_r, other_top) = pts[0], pts[-1]
     (x1, cap_top), (x, bottom) = pts[4:6]
     (x2, other_bottom), (u, other_cap_top) = pts[11:13]
@@ -143,14 +148,18 @@ def inspect(font):
     assert font["head"].unitsPerEm == 1000
     cmap = font.getBestCmap()
     guides = {}
-    for char, paths in check().items():
+    source = check()
+    assert sum(p.startswith("F") for row in source.values() for p in row) == 548
+    for char, paths in source.items():
         pairs = list(branches(char, paths))
         if pairs:
             contours = list(vertical_edges(font["glyf"][cmap[ord(char)]]))
             guides[char] = [measure(char, contours, *pair) for pair in pairs]
             if (ord(char) - 0xAC00) // 588 in (10, 13):  # initial ㅆ or ㅉ
+                mirrored(char, pairs[0][0], pairs[1][0])
                 assert guides[char][0][2:] == guides[char][1][2:], (char, "initial guides")
             if (ord(char) - 0xAC00) % 28 == 20:  # final ㅆ
+                mirrored(char, pairs[-2][0], pairs[-1][0])
                 assert guides[char][-2][2:] == guides[char][-1][2:], (char, "final guides")
     assert len(guides) == 856 and sum(map(len, guides.values())) == 1214
     assert sum(len(pair) == 5 for row in guides.values() for pair in row) == 455

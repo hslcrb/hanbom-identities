@@ -79,6 +79,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Assets, directory=public)) as
     assert page.inner_text("#letter") == "강" and page.inner_text("#original") == "등"
     assert page.inner_text("#code") == "U+AC15"
     measurements = json.loads((public / "guides.json").read_text())
+    assert page.locator("#double-initials ~ button").all_inner_texts() == list("시씨상쌍지찌장짱")
+    assert page.locator("#finals ~ button").all_inner_texts() == list("갔썼있솟꽃싻")
     for button in page.locator(".end-examples button").all():
         button.click()
         ch = button.inner_text()
@@ -105,6 +107,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Assets, directory=public)) as
     page.check("#ends")
     assert page.locator("#end-lines").is_visible()
     assert page.locator(".character").last.evaluate("s => getComputedStyle(s).backgroundImage === 'none'")
+    page.goto(url + "#씨/한")
+    page.wait_for_function("document.querySelector('#letter').textContent === '씨'")
+    assert page.inner_text("#original") == "한" and page.inner_text("#code") == "U+C528"
+    assert page.inner_text(".end-examples [aria-pressed=true]") == "씨"
+    assert page.locator("#end-lines path").count() == 2
     page.goto(url + "#썼/봄")
     page.wait_for_function("document.querySelector('#letter').textContent === '썼'")
     assert page.locator("#end-lines path").count() == 4

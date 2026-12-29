@@ -106,7 +106,7 @@ function start(chars, guides) {
 Promise.all([
   fetch('characters.txt').then(r => r.ok ? r.text() : ''),
   document.fonts.load('32px Hanbom', '한봄고등학교'),
-  fetch('guides.json?v=0.500').then(r => r.ok ? r.json() : null).catch(() => null),
+  fetch('guides.json?v=0.600').then(r => r.ok ? r.json() : null).catch(() => null),
 ]).then(([text, fonts, guides]) => {
   if (text.trim().length !== 2350 || !fonts.length) throw Error();
   start(text.trim(), guides);

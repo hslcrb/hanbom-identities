@@ -7,9 +7,9 @@
   <meta name="description" content="한봄고등학교 로고의 여섯 글자와 한봄체 2,350자를 한 글자씩 같은 크기로 비교해 보세요.">
   <meta name="theme-color" content="#a62052">
   <link rel="icon" href="logos/hanbom-emblem.svg">
-  <link rel="stylesheet" href="style.css?v=0.500">
-  <link rel="stylesheet" href="proof.css?v=0.500">
-  <script src="proof.js?v=0.500" defer></script>
+  <link rel="stylesheet" href="style.css?v=0.600">
+  <link rel="stylesheet" href="proof.css?v=0.600">
+  <script src="proof.js?v=0.600" defer></script>
 </head>
 <body class="proof">
 <header>
@@ -59,15 +59,24 @@
         <button id="next" class="outline" aria-label="다음 글자" aria-keyshortcuts="ArrowRight">다음<span></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
       </div>
     </div>
-    <div class="end-examples" role="group" aria-labelledby="end-hint">
-      <p id="end-hint">ㅅ·ㅈ·ㅊ의 두 획이 점선에 닿는 자리를 살펴보세요.</p>
-      <div>
+    <div class="end-examples" role="group" aria-label="획 끝 비교 예시">
+      <div role="group" aria-labelledby="double-initials">
+        <span id="double-initials">쌍자음</span>
+        <button>시</button><button>씨</button><button>상</button><button>쌍</button>
+        <button>지</button><button>찌</button><button>장</button><button>짱</button>
+      </div>
+      <div role="group" aria-labelledby="single-initials">
+        <span id="single-initials">ㅅ·ㅈ·ㅊ</span>
         <button>사</button><button>자</button><button>차</button>
         <button>소</button><button>조</button><button>초</button>
-        <button>솟</button><button>썼</button><button>꽃</button>
+      </div>
+      <div role="group" aria-labelledby="finals">
+        <span id="finals">받침</span>
+        <button>갔</button><button>썼</button><button>있</button>
+        <button>솟</button><button>꽃</button><button>싻</button>
       </div>
     </div>
-    <p class="hint">좌우 방향키로 한 글자씩 넘기세요. 주소를 복사하면 같은 두 글자를 다시 볼 수 있습니다.</p>
+    <p class="hint"><span id="end-hint">점선은 양쪽 획이 닿는 폭과 높이를 표시합니다.</span> 좌우 방향키로 한 글자씩 넘기세요. 주소를 복사하면 같은 두 글자를 다시 볼 수 있습니다.</p>
   </div>
 </main>
 </body>

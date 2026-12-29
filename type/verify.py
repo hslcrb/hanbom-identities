@@ -24,7 +24,7 @@ source = check()
 original = dict(artwork())
 cmap = ttf.getBestCmap()
 assert set(cmap) == set(map(ord, CHARS + " ")) and cmap == woff.getBestCmap()
-assert ttf["name"].getDebugName(5) == woff["name"].getDebugName(5) == "Version 0.500"
+assert ttf["name"].getDebugName(5) == woff["name"].getDebugName(5) == "Version 0.600"
 
 
 def geometry(g):
@@ -59,9 +59,9 @@ def check_repeats(ch, paths):
 
 def check_branches(ch, paths, glyph):
     if ch in "싸쌔써쎄씨":
-        left, right = paths[:2], paths[2:4]
+        left, right = paths[:1], paths[1:2]
     elif ch in "짜째쨔쩌쩨쪄찌":
-        left, right = paths[0:1] + paths[2:4], paths[1:2] + paths[4:6]
+        left, right = paths[0:1] + paths[2:3], paths[1:2] + paths[3:4]
     else:
         return 0
     x1, x2, height = bounds(left)
@@ -204,14 +204,16 @@ def pairs(ch, p):
     last = rem % 28
     if first in (1, 4, 17):  # ㄲ, ㄸ, or the two horizontal bars of ㅍ
         yield p[:1], p[1:2]
-    elif first in (8, 10):  # ㅃ, ㅆ
+    elif first == 8:  # ㅃ
         yield p[:2], p[2:4]
+    elif first == 10:  # ㅆ
+        yield p[:1], p[1:2]
     elif first == 13:  # ㅉ
-        yield p[:1] + p[2:4], p[1:2] + p[4:6]
+        yield p[:1] + p[2:3], p[1:2] + p[3:4]
     if last == 2:
         yield p[-2:-1], p[-1:]
     elif last == 20:
-        yield p[-4:-2], p[-2:]
+        yield p[-2:-1], p[-1:]
     elif last == 26:  # ㅍ, bars may be drawn before or around the uprights
         bars = [s for s in p[-4:] if s[-6:-4] == s[-2:]]
         assert len(bars) == 2, ch

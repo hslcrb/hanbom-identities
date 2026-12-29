@@ -43,12 +43,23 @@
 .proof .paging p{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .proof .paging strong{color:var(--text)}
 .proof .end-examples,.proof .end-examples div{display:flex;align-items:center;justify-content:center}
-.proof .end-examples{flex-wrap:wrap;gap:6px 16px;font-size:15px;margin:16px 0 8px;text-align:center}
-.proof .end-examples button{width:clamp(29px,9.5vw,42px);height:42px;font-size:22px}
+.proof .end-examples{flex-wrap:wrap;gap:4px clamp(12px,2vw,28px);font-size:15px;margin:16px 0 8px;text-align:center}
+.proof .end-examples span{margin-right:6px;color:var(--muted)}
+.proof .end-examples button{width:clamp(30px,3.4vw,42px);height:42px;font-size:22px}
+.proof #double-initials~button:nth-of-type(2n+3){margin-left:4px}
 .proof .hint{text-align:center;margin:auto;font-weight:450}
 @media(max-width:920px){
  .proof .settings{flex-direction:column;gap:6px;padding:12px}
  .proof .adjust input[type=range]{width:145px}
+ .proof .end-examples div:first-child{width:100%}
+ .proof .end-examples button{width:40px}
+}
+@media(max-width:680px){
+ .proof .end-examples{display:grid;max-width:394px;margin-inline:auto}
+ .proof .end-examples div{justify-content:flex-start}
+ .proof .end-examples span{width:46px;text-align:left}
+ .proof .end-examples button{width:clamp(28px,calc(11vw - 7px),42px)}
+ .proof #double-initials~button:nth-of-type(2n+3){margin-left:0}
 }
 @media(max-width:600px){
  .proof .intro-row{flex-direction:column;align-items:flex-start;gap:16px}

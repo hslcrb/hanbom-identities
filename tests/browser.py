@@ -23,6 +23,21 @@ class Assets(SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+def line_width(sample):
+    """Read a rendered, unwrapped copy of the editor without resizing the live field."""
+    return sample.evaluate("""field => {
+        const line = field.cloneNode();
+        line.removeAttribute('id');
+        line.value = field.value;
+        line.wrap = 'off';
+        Object.assign(line.style, {position:'absolute', width:'1px', textAlign:'left'});
+        field.after(line);
+        const width = line.scrollWidth;
+        line.remove();
+        return width;
+    }""")
+
+
 @contextmanager
 def server():
     if len(sys.argv)>1:
@@ -79,11 +94,29 @@ with server() as url, sync_playwright() as p:
             assert page.locator('#sample').input_value()==choice.get_attribute('data-example')
             assert choice.get_attribute('aria-pressed')=='true'
             assert '다른 글꼴' not in page.locator('#support').inner_text()
-        assert '0.500' in page.locator('#support').inner_text()
+        assert '0.600' in page.locator('#support').inner_text()
+        page.locator('[data-example="시씨상쌍장짱"]').click()
+        assert page.locator('#sample').input_value()=='시씨상쌍장짱'
+        page.locator('[data-example="시장 쌍수 글씨"]').click()
+        sample, kern = page.locator('#sample'), page.locator('#kerning')
+        assert kern.is_checked()
+        assert sample.evaluate('t=>getComputedStyle(t).fontKerning')=='normal'
+        assert sample.evaluate('t=>getComputedStyle(t).letterSpacing')=='normal'
+        original_size = page.locator('#size').input_value()
+        adjusted = line_width(sample)
+        kern.uncheck()
+        assert sample.evaluate('t=>getComputedStyle(t).fontKerning')=='none'
+        assert page.locator('#size').input_value()==original_size
+        assert sample.input_value()=='시장 쌍수 글씨'
+        assert adjusted != line_width(sample), 'No GPOS kerning in rendered sample'
+        kern.check()
+        assert adjusted == line_width(sample)
+        kern.uncheck()
         page.locator('[data-example="싸쎄씨짜째찌"]').click()
         page.locator('#compare').check()
         assert page.locator('#reference strong').inner_text()=='한봄고등학교'
         assert page.locator('#reference').is_visible()
+        assert page.locator('#reference strong').evaluate('t=>getComputedStyle(t).fontKerning')=='none'
         assert page.evaluate('getComputedStyle(document.querySelector("#reference strong")).fontSize === getComputedStyle(document.querySelector("#sample")).fontSize')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.locator('#sample').fill('한봄고등학교 ABC')
@@ -93,6 +126,7 @@ with server() as url, sync_playwright() as p:
         assert page.locator('#sample').evaluate('t=>getComputedStyle(t).fontSize')=='136px'
         assert page.locator('#reference strong').evaluate('t=>getComputedStyle(t).fontSize')=='136px'
         page.locator('#reset').click()
+        assert kern.is_checked() and sample.evaluate('t=>getComputedStyle(t).fontKerning')=='normal'
         assert page.locator('#sample').input_value()=='한봄고등학교'
         assert page.locator('#reference').is_hidden()
         page.locator('summary').click()

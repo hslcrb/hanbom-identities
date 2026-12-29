@@ -1,4 +1,4 @@
-"""Typeset the 0.400 vs 0.500 comparison or a large, one-syllable-per-row proof.
+"""Typeset the 0.500 vs 0.600 comparison or a large, one-syllable-per-row proof.
 
 Use the repository's font files. This command only writes a PDF.
 """
@@ -16,6 +16,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import landscape, A3, A4
+from check_kerning import pair_adjustment
 
 root = Path(__file__).resolve().parents[1]
 fonts = root / "public/fonts"
@@ -24,7 +25,7 @@ text = (root / "public/characters.txt").read_text(encoding="utf-8")
 assert len(text) == 2350
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
-    "--old-font", type=Path, help="Path to the 0.400 TTF if git history is unavailable"
+    "--old-font", type=Path, help="Path to the 0.500 TTF if git history is unavailable"
 )
 parser.add_argument(
     "--large", action="store_true", help="A3 pages with five comparisons at 114 pt"
@@ -43,11 +44,11 @@ def register(name, data, version):
     # ReportLab otherwise reuses a registered dynamic font with the same
     # PostScript name, even if the second TTF contains different outlines.
     if name == "old":
-        face.face.name += b"-0400"
+        face.face.name += b"-0500"
     pdfmetrics.registerFont(face)
 
 
-register("new", (fonts / "HanbomDisplay.ttf").read_bytes(), "0.500")
+register("new", (fonts / "HanbomDisplay.ttf").read_bytes(), "0.600")
 if not opt.large:
     previous = (
         opt.old_font.read_bytes()
@@ -56,12 +57,12 @@ if not opt.large:
             [
                 "git",
                 "show",
-                "9d87f51416d2517c7efaaa53ec67997c340ccd10:public/fonts/HanbomDisplay.ttf",
+                "f1b0e29d2339ba6cc0ecd796adc0da9701c13c39:public/fonts/HanbomDisplay.ttf",
             ],
             cwd=root,
         )
     )
-    register("old", previous, "0.400")
+    register("old", previous, "0.500")
 
 for name, weight in [("ui", 460), ("heading", 710)]:
     with OpenFont(fonts / "PretendardVariable.woff2", recalcTimestamp=False) as font:
@@ -86,9 +87,9 @@ pdf = Canvas(str(opt.out), pagesize=paper, pageCompression=1, invariant=1)
 pdf.setTitle("한봄체 확대 교정표 · 한글 2,350자" if opt.large else "한봄체 교정표 · 한글 2,350자")
 pdf.setAuthor("Hanbom Identities")
 pdf.setSubject(
-    "교명 원본과 한봄체 0.500 한글 2,350자의 일대일 대조"
+    "교명 원본과 한봄체 0.600 한글 2,350자의 일대일 대조"
     if opt.large
-    else "한봄체 0.400과 0.500의 ㅅ·ㅈ·ㅊ 획 끝 비교"
+    else "한봄체 0.500과 0.600의 ㅆ·ㅉ 곡선과 획 끝 비교"
 )
 pdf.setCreator("Hanbom Identities")
 
@@ -118,7 +119,7 @@ def setup(num, section):
     write(
         36,
         573,
-        "한봄고등학교 아이덴티티     ·     한봄체 0.500     /     KS X 1001",
+        "한봄고등학교 아이덴티티     ·     한봄체 0.600     /     KS X 1001",
         9.5,
         "ui",
         grey,
@@ -163,7 +164,7 @@ def large_proof():
             write(1000, top + 89, f"U+{ord(ch):04X}", 14, "ui", grey)
         line(44, width - 44, 772)
         pdf.line(828, height - 92, 828, height - 772)
-        write(44, 809, "한봄체 0.500     /     KS X 1001     /     114 pt", 12, "ui", grey)
+        write(44, 809, "한봄체 0.600     /     KS X 1001     /     114 pt", 12, "ui", grey)
         write(width - 44, 809, f"{index:03d}   /   {total}", 12, "heading", ruby, True)
         pdf.showPage()
 
@@ -204,50 +205,53 @@ for i, (reference, letters, label) in enumerate(
 pdf.showPage()
 
 
-def guides(pairs, ch, x, baseline, size, final):
+def guides(pairs, x, baseline, size, final):
     """Mark the printed tips on page 2 without modifying any glyph outlines."""
     # Use the same checked TTF measurements as the browser, including the
-    # two inner feet of double consonants. For 썼 only mark the final pair.
+    # two inner feet of double consonants. For 썼 and 짰 only mark final ㅆ.
     scale = size / 1000
     guide = "#d99fb2"
-    for a, b, bottom, pen, *bar in pairs:
-        if final and bottom < 800:
-            continue
+    for a, b, bottom, pen, *bar in (pairs[-2:] if final else pairs):
         left, right = x + a * scale, x + b * scale
         y = baseline + (bottom - 880) * scale
-        if ch in "소조초":
-            line(left - 2, x + size * 0.4, y, guide, 0.55)
-            line(x + size * 0.6, right + 2, y, guide, 0.55)
-        else:
-            line(left - 1, right + 1, y, guide, 0.55)
+        line(left - 0.6, right + 0.6, y, guide, 0.55)
         top = bar[0] - 20 if bar else bottom - pen - 75
         for side in (left, right):
             pdf.line(side, height - baseline + (880 - top) * scale, side, height - y - (3 if final else 0.8))
 
 
 setup(2, "한봄체   /   두 버전 비교")
-write(36, 92, "ㅅ·ㅈ·ㅊ의 두 획이 닿는 자리", 28, "heading")
+write(36, 92, "ㅆ과 ㅉ의 획이 벌어지는 자리", 28, "heading")
 write(
     36,
     118,
-    "오른쪽의 가는 선은 두 획이 끝나는 높이와 양쪽 폭을 보여 줍니다. 마지막 줄은 받침을 비교해 보세요.",
+    "‘시·씨’와 ‘지·찌’에서 곡선이 시작되는 높이를 비교해 보세요. 가는 선은 획 끝에 맞췄습니다. 마지막 줄은 받침 ㅆ입니다.",
     12,
     "ui",
     grey,
 )
-write(36, 151, "이전판  0.400", 11, "heading", grey)
-write(436, 151, "교정판  0.500", 11, "heading", ruby)
-examples = ["사자차시지치", "소조초수주추", "싸짜씨찌쏘쪼", "승증층숭중충", "옷낮꽃갔썼있"]
+write(36, 151, "이전판  0.500", 11, "heading", grey)
+write(436, 151, "교정판  0.600", 11, "heading", ruby)
+examples = ["시씨사싸상쌍", "지찌자짜장짱", "쌔째써쩌쎄쩨", "쏘쪼쑤쭈쓰쯔", "갔했썼있봤짰"]
 measurements = json.loads((fonts.parent / "guides.json").read_text(encoding="utf-8"))
 for i, letters in enumerate(examples):
     y = 162 + 58 * i
     line(36, width - 36, y)
     for j, ch in enumerate(letters):
-        guides(measurements[ch], ch, 436 + j * 64, y + 44, 42, i == len(examples) - 1)
+        guides(measurements[ch], 436 + j * 64, y + 44, 42, i == len(examples) - 1)
     specimen(36, y + 44, letters, 42, 64, "old", grey)
     specimen(436, y + 44, letters, 42, 64, "new", ruby)
 line(36, width - 36, 452)
-write(36, 495, "한봄고등학교에서 시작하는 첫 수업", 29, "new", ink)
+sample = "시장 쌍수 글씨 쓰기"
+write(36, 490, "커닝 끔", 11, "heading", grey)
+write(436, 490, "커닝 켬", 11, "heading", ruby)
+write(97, 495, sample, 31, "new", grey)
+# ReportLab's drawString doesn't apply our Hangul GPOS pairs.
+with OpenFont(fonts / "HanbomDisplay.ttf") as face:
+    x = 497
+    for a, b in zip(sample, sample[1:] + " "):
+        write(x, 495, a, 31, "new", ruby)
+        x += pdfmetrics.stringWidth(a, "new", 31) + 31 * pair_adjustment(face, a, b) / 1000
 write(
     36,
     525,
