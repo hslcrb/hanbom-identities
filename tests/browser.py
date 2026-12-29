@@ -121,12 +121,18 @@ with server() as url, sync_playwright() as p:
         assert page.locator('#reference strong').evaluate('t=>getComputedStyle(t).fontKerning')=='none'
         assert page.evaluate('getComputedStyle(document.querySelector("#reference strong")).fontSize === getComputedStyle(document.querySelector("#sample")).fontSize')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        for phrase in ('시장 쌍수 씨빌워', '제목 상업 시장 조선'):
+            sample.fill(phrase)
+            assert sample.evaluate('t=>t.scrollHeight < 2*parseFloat(getComputedStyle(t).lineHeight)'), (width, phrase)
+            assert sample.evaluate('t=>getComputedStyle(t).fontSize') == page.locator('#reference strong').evaluate('t=>getComputedStyle(t).fontSize')
         page.locator('#sample').fill('한봄고등학교 ABC')
         assert page.locator('[data-example][aria-pressed=true]').count()==0
         assert 'A B C' in page.locator('#support').inner_text()
         page.locator('#size').press('End')
         assert page.locator('#sample').evaluate('t=>getComputedStyle(t).fontSize')=='136px'
         assert page.locator('#reference strong').evaluate('t=>getComputedStyle(t).fontSize')=='136px'
+        sample.fill('제목 상업 시장 조선')
+        assert sample.evaluate('t=>getComputedStyle(t).fontSize')=='136px'
         page.locator('#reset').click()
         assert kern.is_checked() and sample.evaluate('t=>getComputedStyle(t).fontKerning')=='normal'
         assert page.locator('#sample').input_value()=='한봄고등학교'

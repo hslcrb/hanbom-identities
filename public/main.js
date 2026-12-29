@@ -117,9 +117,10 @@ const examples = all('[data-example]');
 let repertoire = '';
 const defaultSize = () => {
   // Keep the scale fixed while toggling kerning. A syllable takes 1 em, a space 0.33 em.
-  const preset = examples.find(button => button.dataset.example === text.value);
-  const units = preset ? [...text.value].reduce((n, ch) => n + (ch === ' ' ? 0.33 : 1), 0) : 6;
-  const line = units > 8 && innerWidth < 860 ? 8.8 : units + 0.2;
+  const widths = text.value.normalize('NFC').split('\n').map(line =>
+    [...line].reduce((n, ch) => n + (ch === ' ' ? 0.33 : 1), 0));
+  // Keep short comparisons on one line. Longer sentences wrap at word boundaries.
+  const line = Math.min(innerWidth < 860 ? 9 : 12, Math.max(6, ...widths) + 0.2);
   return Math.min(90,Math.floor((text.clientWidth-4)/line));
 };
 function updateSample() {
@@ -174,7 +175,7 @@ for (const button of examples) button.onclick = () => {
   text.scrollTop = 0;
   fit();
 };
-text.oninput = updateSample;
+text.oninput = fit;
 find.oninput = renderTable;
 $('#repertoire').ontoggle = renderTable;
 addEventListener('resize',() => { updateNav(); fit(); });

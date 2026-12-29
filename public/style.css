@@ -117,7 +117,7 @@ output{text-align:right;min-width:44px}
 #reference[hidden]+.entry label{display:none}
 textarea,#reference strong{display:block;width:100%;margin:0;padding:2px;font:400 80px/1.38 Hanbom,Pretendard,sans-serif;letter-spacing:normal;font-kerning:normal;word-break:break-all}
 .tester:has(#kerning:not(:checked)) :is(textarea,#reference strong){font-kerning:none}
-textarea{resize:none;color:var(--wine);min-height:1.38em;max-height:450px;border:0;text-align:center}
+textarea{word-break:keep-all;overflow-wrap:anywhere;resize:none;color:var(--wine);min-height:1.38em;max-height:450px;border:0;text-align:center}
 .compare{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;font-size:15px}
 .compare label{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:40px}
 .compare input{margin:0;width:17px;height:17px;cursor:pointer}
