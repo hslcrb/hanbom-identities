@@ -1,4 +1,4 @@
-# 한봄체 0.600 원고
+# 한봄체 0.700 원고
 
 ‘한봄고등학교’는 [가로형 로고](../public/logos/hanbom-fulllogo.svg)의 여섯 글자를 살렸다. [logotype.map](logotype.map)에 각 글자의 중심과 원본에서 읽을 구간을 적었다. 나머지 2,344자는 한 글자씩 [펜 원고](pen/)에 썼다. 글자를 나누어 놓는 규칙이나 공통 자모 파일은 쓰지 않는다.
 
@@ -35,7 +35,7 @@ python tests/assets.py
 
 ## 원본과 비교하려면
 
-[교정표 PDF](../public/Hanbom-Proof.pdf)의 1쪽은 교명 여섯 글자와 비슷한 글자, 2쪽은 두 버전의 차이, 3~27쪽은 원본 교명과 전체 글자다. 다음 명령은 이전 글꼴을 Git의 `f1b0e29`에서 읽는다. 이력이 없는 복제본에서는 `--old-font` 뒤에 0.500 TTF 경로를 붙이면 된다.
+[교정표 PDF](../public/Hanbom-Proof.pdf)의 1쪽은 교명 여섯 글자와 비슷한 글자, 2쪽은 두 버전의 차이, 3~27쪽은 원본 교명과 전체 글자다. 다음 명령은 이전 글꼴을 Git의 `905bbc3`에서 읽는다. 이력이 없는 복제본에서는 `--old-font` 뒤에 0.600 TTF 경로를 붙이면 된다.
 
 ```sh
 python -m pip install reportlab==4.4.9
@@ -77,6 +77,8 @@ python type/spacing.py .work/HanbomDisplay-0300.ttf
 
 ## 0.600의 쌍자음과 커닝
 
+아래의 `check_forks.py` 명령은 0.600을 배포한 [905bbc3](https://github.com/hslcrb/hanbom-identities/tree/905bbc3)에서 실행한다. 현재 판의 비교 명령은 아래 0.700 절에 있다.
+
 [원고의 F 표기](pen/README.md#획-양쪽을-따로-그릴-때)를 사용한 면은 548개다. 두 획의 안팎을 직접 그렸다. ㅉ 위의 가로획은 기존 펜 선을 쓴다. [check_forks.py](check_forks.py)는 0.500 TTF에서 같은 네 끝면을 찾고 두 판의 안쪽 꼭짓점 높이를 비교한다.
 
 ```sh
@@ -85,6 +87,21 @@ python -m pip install uharfbuzz==0.57.0
 python type/check_kerning.py
 ```
 
-첫 명령의 출력 순서는 글자, 이전 높이, 새 높이, 두 판에서 같은 발끝의 높이다. ‘썼’처럼 쌍자음이 위아래 모두 있으면 두 줄이 나온다. 이전판 TTF를 가지고 있다면 이 명령도 `--old-font` 옵션을 지원한다. [312자 비교표](../public/Hanbom-Changes.pdf)의 원고 대조 검사에는 Git의 이전판 이력이 필요하다.
+첫 명령의 출력 순서는 글자, 이전 높이, 새 높이, 두 판에서 같은 발끝의 높이다. ‘썼’처럼 쌍자음이 위아래 모두 있으면 두 줄이 나온다. 이전판 TTF를 가지고 있다면 이 명령도 `--old-font` 옵션을 지원한다. [312자 비교표](../docs/changes-0600.pdf)의 원고 대조 검사에는 Git의 이전판 이력이 필요하다.
 
 [kerning.py](kerning.py)는 완성한 윤곽의 양옆 여백을 읽어서 OpenType GPOS에 글자쌍 간격을 기록한다. `kern`을 끄면 한 글자의 기본 폭은 1,000이고 공백은 330이다. `check_kerning.py`는 TTF와 WOFF2의 간격 정보가 일치하는지 확인하고 HarfBuzz로 한글의 모든 두 글자 조합을 조판한다. [개발기](../docs/devlog.md#kern-0600)에 한봄고등학교의 간격과 교정한 낱말을 정리했다.
+
+## 0.700의 2,350자 대조
+
+[글자별 검토표](../docs/review-0700/)에는 원본, 유지, 수정 가운데 하나와 살펴본 부분을 기록했다. 현재 TTF를 만든 다음 저장소 루트에서 다음을 실행한다.
+
+```sh
+python type/check_review.py
+python type/check_review.py --rows
+python -m pip install uharfbuzz==0.57.0
+python type/check_kerning.py
+```
+
+첫 명령은 0.600과 비교해 각 글자의 원고, TTF의 실제 점과 곡선, 검토표의 상태가 일치하는지 확인한다. 원본 SVG와 교명 여섯 글자는 바뀌지 않아야 한다. ㅆ과 ㅉ에서는 획 끝의 위치와 안쪽의 갈림도 비교한다. 보고서에서 받침이 바뀐 글자 수는 받침을 그린 선만 비교해 센다. 두 번째 명령은 자세한 수치를 보여 준다.
+
+Git 이력이 없는 경우 [0.600 소스](https://github.com/hslcrb/hanbom-identities/archive/905bbc36bd8e072fea46e9fa3f0b0630d07900fa.zip)를 풀고 그 루트를 `--old-root` 뒤에 지정한다. 비교 PDF의 제작과 `tests/changes.py`는 이전 폴더의 `public/fonts/HanbomDisplay.ttf`를 `--old-font`로 받는다. 0.700의 [수정 전후 142쪽](../public/Hanbom-Changes.pdf)은 한 줄에 교명 여섯 글자, 0.600, 0.700을 순서대로 실었다. 이 문서에 들어간 두 판의 모든 한글 윤곽을 원래 TTF와 비교한다.

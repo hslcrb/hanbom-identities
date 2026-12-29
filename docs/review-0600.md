@@ -1,16 +1,16 @@
 # 한봄체 0.600에서 바뀐 312자
 
-[한 글자씩 전후 비교하기 · PDF 52쪽](../public/Hanbom-Changes.pdf) · [글자 크기를 바꿔 보기](https://info.hanbom.bi.rhee.life/proof.html#씨/한) · [갈라지는 높이와 발끝 위치](glyph-review.md#review-0600) · [제작 기록](devlog.md#pen-0600)
+[한 글자씩 전후 비교하기 · PDF 52쪽](changes-0600.pdf) · [글자 크기를 바꿔 보기](https://info.hanbom.bi.rhee.life/proof.html#씨/한) · [갈라지는 높이와 발끝 위치](glyph-review.md#review-0600) · [제작 기록](devlog.md#pen-0600)
 
 [이전 원고](https://github.com/hslcrb/hanbom-identities/tree/f1b0e29/type/pen)와 [교정한 원고](https://github.com/hslcrb/hanbom-identities/tree/1b06972/type/pen)를 대조했다. 바뀐 312줄은 두 TTF에서 실제로 윤곽이 달라진 312자와 일치했다. 교명을 포함한 2,038자의 윤곽은 유지했다. 두 글자 사이의 간격은 2,350자 전부에서 달라질 수 있다.
 
 | 비교표 | 살펴볼 곳 |
 | --- | --- |
-| [2쪽](../public/Hanbom-Changes.pdf#page=2) · [8쪽](../public/Hanbom-Changes.pdf#page=8) | ‘까·따’의 두 자음 사이와 세로 길이 |
-| [15쪽](../public/Hanbom-Changes.pdf#page=15) | ‘빠·빼’의 아래쪽 모서리와 ㅐ의 굵기 |
-| [21쪽](../public/Hanbom-Changes.pdf#page=21) · [37쪽](../public/Hanbom-Changes.pdf#page=37) | ‘쌍·짱’의 두 자음 아래로 들어오는 흰 공간 |
-| [24쪽](../public/Hanbom-Changes.pdf#page=24) | 위와 아래가 모두 바뀐 ‘썼’ |
-| [32쪽](../public/Hanbom-Changes.pdf#page=32) · [48쪽](../public/Hanbom-Changes.pdf#page=48) | 같은 높이의 발끝, 다른 높이에서 갈라지는 ‘씨·찌’ |
+| [2쪽](changes-0600.pdf#page=2) · [8쪽](changes-0600.pdf#page=8) | ‘까·따’의 두 자음 사이와 세로 길이 |
+| [15쪽](changes-0600.pdf#page=15) | ‘빠·빼’의 아래쪽 모서리와 ㅐ의 굵기 |
+| [21쪽](changes-0600.pdf#page=21) · [37쪽](changes-0600.pdf#page=37) | ‘쌍·짱’의 두 자음 아래로 들어오는 흰 공간 |
+| [24쪽](changes-0600.pdf#page=24) | 위와 아래가 모두 바뀐 ‘썼’ |
+| [32쪽](changes-0600.pdf#page=32) · [48쪽](changes-0600.pdf#page=48) | 같은 높이의 발끝, 다른 높이에서 갈라지는 ‘씨·찌’ |
 
 ## 초성 ㅆ · 86자
 
