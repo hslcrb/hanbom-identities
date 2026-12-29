@@ -24,7 +24,7 @@ source = check()
 original = dict(artwork())
 cmap = ttf.getBestCmap()
 assert set(cmap) == set(map(ord, CHARS + " ")) and cmap == woff.getBestCmap()
-assert ttf["name"].getDebugName(5) == woff["name"].getDebugName(5) == "Version 0.400"
+assert ttf["name"].getDebugName(5) == woff["name"].getDebugName(5) == "Version 0.500"
 
 
 def geometry(g):

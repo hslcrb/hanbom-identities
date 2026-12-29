@@ -74,6 +74,10 @@ def measure(char, contours, left, right, bar):
     y = int(left[-2:])
     assert x1 < x2 and y == int(right[-2:]), (char, left, right)
     assert int(left[-8:-6]) > x1 and int(right[-8:-6]) < x2, (char, "end direction")
+    axis = int(left[-17:-15])
+    assert 2 * axis == x1 + x2, (char, "off-center fork")
+    assert left[-12:-8] == right[-12:-8] and int(left[-12:-10]) == axis, (char, "upper curve")
+    assert int(left[-8:-6]) + int(right[-8:-6]) == 2 * axis, (char, "lower curve")
     # A curled tip can reach the requested line and still extend past it.
     for stroke, index, x in ((left, 0, x1), (right, 2, x2)):
         bounds = outline(stroke).bounds
@@ -85,6 +89,7 @@ def measure(char, contours, left, right, bar):
     guide = [first[0], last[0], first[2], first[2] - first[1]]
     if bar:
         line = bar.split(":")[-1]
+        assert width(bar) == pen, (char, "bar weight")
         assert len(line) == 8 and line[2:4] == line[6:], (char, bar)
         assert (int(line[:2]), int(line[4:6])) == (x1, x2), (char, bar, x1, x2)
         bar_ends = [cap(x, int(line[2:4]), width(bar)) for x in (x1, x2)]
@@ -103,7 +108,12 @@ def inspect(font):
         if pairs:
             contours = list(vertical_edges(font["glyf"][cmap[ord(char)]]))
             guides[char] = [measure(char, contours, *pair) for pair in pairs]
+            if (ord(char) - 0xAC00) // 588 in (10, 13):  # initial ㅆ or ㅉ
+                assert guides[char][0][2:] == guides[char][1][2:], (char, "initial guides")
+            if (ord(char) - 0xAC00) % 28 == 20:  # final ㅆ
+                assert guides[char][-2][2:] == guides[char][-1][2:], (char, "final guides")
     assert len(guides) == 856 and sum(map(len, guides.values())) == 1214
+    assert sum(len(pair) == 5 for row in guides.values() for pair in row) == 455
     return guides
 
 

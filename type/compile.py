@@ -83,13 +83,13 @@ def compile_font():
         dict(
             familyName={"en": "Hanbom Display", "ko": "한봄체"},
             styleName="Regular",
-            uniqueFontIdentifier="0.400;HanbomDisplay-Regular",
+            uniqueFontIdentifier="0.500;HanbomDisplay-Regular",
             fullName="Hanbom Display Regular",
             psName="HanbomDisplay-Regular",
-            version="Version 0.400",
+            version="Version 0.500",
         )
     )
-    fb.font["head"].fontRevision = 0.4
+    fb.font["head"].fontRevision = 0.5
     fb.setupOS2(
         sTypoAscender=900,
         sTypoDescender=-160,

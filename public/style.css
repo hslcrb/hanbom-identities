@@ -1,5 +1,5 @@
 @font-face{font-family:Pretendard;src:url(fonts/PretendardVariable.woff2) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:Hanbom;src:url(fonts/HanbomDisplay.woff2?v=0.400) format('woff2');font-display:swap}
+@font-face{font-family:Hanbom;src:url(fonts/HanbomDisplay.woff2?v=0.500) format('woff2');font-display:swap}
 :root{--wine:#a62052;--text:#222023;--muted:#69656a;--line:#e6e4e5;--paper:#f7f6f6;--bar:82px;scroll-behavior:smooth;scroll-padding-top:var(--bar);accent-color:var(--wine)}
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}

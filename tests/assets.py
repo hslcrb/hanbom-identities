@@ -6,6 +6,7 @@ from zipfile import ZipFile
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 import re
+import json
 import subprocess
 import sys
 
@@ -32,6 +33,15 @@ References().feed((site/'index.html').read_text('utf8'))
 assert fragments <= ids, fragments - ids
 files.update(urlsplit(url).path for url in re.findall(r'url\(([^)]+)\)',(site/'style.css').read_text('utf8')))
 files.add('characters.txt')
+files.add('guides.json')
+guides = json.loads((site / 'guides.json').read_text('utf8'))
+assert len(guides) == 856 and sum(map(len, guides.values())) == 1214
+assert set(guides) <= set((site / 'characters.txt').read_text('utf8'))
+assert all(guides[c][0][:4] == [70, 590, 850, 120] for c in '사자차')
+for pairs in guides.values():
+    for lft, rgt, base, pen, *bar in pairs:
+        assert 0 <= lft < rgt <= 1000 and 0 < pen < base <= 1000
+        assert not bar or len(bar) == 1 and 0 <= bar[0] < base - pen
 for proof in ('Hanbom-Proof.pdf', 'Hanbom-Proof-Large.pdf'):
     assert proof in files and (site/proof).read_bytes().startswith(b'%PDF-')
 assert 'proof.html' in files

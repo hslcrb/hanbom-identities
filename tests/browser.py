@@ -79,7 +79,7 @@ with server() as url, sync_playwright() as p:
             assert page.locator('#sample').input_value()==choice.get_attribute('data-example')
             assert choice.get_attribute('aria-pressed')=='true'
             assert '다른 글꼴' not in page.locator('#support').inner_text()
-        assert '0.400' in page.locator('#support').inner_text()
+        assert '0.500' in page.locator('#support').inner_text()
         page.locator('[data-example="싸쎄씨짜째찌"]').click()
         page.locator('#compare').check()
         assert page.locator('#reference strong').inner_text()=='한봄고등학교'

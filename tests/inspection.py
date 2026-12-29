@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+import json
 import shutil
 
 from playwright.sync_api import sync_playwright
@@ -35,7 +36,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Assets, directory=public)) as
     page.locator("#inspection").wait_for()
     assert page.locator("#previous").is_disabled()
     assert page.inner_text("#position") == "1"
-    for width in (1440, 1024, 851, 850, 680, 601, 600, 390, 360, 320):
+    assert page.is_disabled("#ends") and not page.locator("#end-lines path").count()
+    widths = (1440, 1024, 921, 920, 851, 850, 680, 601, 600, 401, 400, 390, 360, 320)
+    for width in widths:
         page.set_viewport_size({"width": width, "height": 860})
         page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
         page.press("#size", "Home")
@@ -75,7 +78,40 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Assets, directory=public)) as
     page.reload(wait_until="networkidle")
     assert page.inner_text("#letter") == "강" and page.inner_text("#original") == "등"
     assert page.inner_text("#code") == "U+AC15"
+    measurements = json.loads((public / "guides.json").read_text())
+    for button in page.locator(".end-examples button").all():
+        button.click()
+        ch = button.inner_text()
+        assert page.inner_text("#letter") == ch and page.inner_text("#original") == "등"
+        assert page.locator(".end-examples [aria-pressed=true]").count() == 1
+        assert button.get_attribute("aria-pressed") == "true"
+        assert page.is_checked("#ends") and page.is_enabled("#ends")
+        paths = page.locator("#end-lines path").all()
+        assert len(paths) == len(measurements[ch])
+        for path, (left, right, bottom, width, *bar) in zip(paths, measurements[ch]):
+            segments = path.evaluate("p => p.getAttribute('d')")
+            assert f"V{bottom+40}" in segments and f"M{left-20} {bottom}H{right+20}" in segments
+            if bar:
+                assert all(f"M{x} {bar[0]-25}" in segments for x in (left, right))
+    page.uncheck("#ends")
+    assert page.locator("#end-lines").is_hidden()
+    assert page.locator(".character").last.evaluate("s => getComputedStyle(s).backgroundImage !== 'none'")
+    page.goto(url + "#가/등")
+    page.wait_for_function("document.querySelector('#letter').textContent === '가'")
+    assert page.is_disabled("#ends")
+    page.locator(".end-examples button").first.click()
+    assert page.is_enabled("#ends") and not page.is_checked("#ends")
+    page.uncheck("#guides")
+    page.check("#ends")
+    assert page.locator("#end-lines").is_visible()
+    assert page.locator(".character").last.evaluate("s => getComputedStyle(s).backgroundImage === 'none'")
+    page.goto(url + "#썼/봄")
+    page.wait_for_function("document.querySelector('#letter').textContent === '썼'")
+    assert page.locator("#end-lines path").count() == 4
+    page.goto(url + "#봄/봄")
+    page.wait_for_function("document.querySelector('#letter').textContent === '봄'")
+    assert page.is_disabled("#ends") and not page.locator("#end-lines path").count()
     assert not errors, errors
-    print("Inspection passed: 10 viewport widths, paired scales, guides, navigation, input and shared URL.")
+    print(f"Inspection passed: {len(widths)} viewport widths, scales, grid, end guides, navigation and shared URL.")
     browser.close()
     server.shutdown()

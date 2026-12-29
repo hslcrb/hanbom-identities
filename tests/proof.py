@@ -58,20 +58,29 @@ def introduction(book):
     # PyMuPDF may shorten a span's font name to 24 characters. Check the
     # complete subset names in the page resources before comparing spans.
     resources = {entry[3].split("+")[-1] for entry in book.get_page_fonts(1)}
-    assert {font, font + "-0300"} <= resources
-    for row in range(5):
+    assert {font, font + "-0400"} <= resources
+    examples = ["사자차시지치", "소조초수주추", "싸짜씨찌쏘쪼", "승증층숭중충", "옷낮꽃갔썼있"]
+    for row, expected in enumerate(examples):
         before, after = comparisons[2 * row : 2 * row + 2]
-        assert before["font"].startswith(font + "-03") and after["font"] == font
-        assert before["size"] == after["size"] == 32
-        assert before["text"] == after["text"] and len(before["text"]) == 8
+        assert before["font"].startswith(font + "-04") and after["font"] == font
+        assert before["size"] == after["size"] == 42
+        assert before["text"] == after["text"] == expected
         assert before["origin"][1] == after["origin"][1]
     assert comparisons[-1]["font"] == font
-    assert "0.300" in book[1].get_text() and "0.400" in book[1].get_text()
+    guides = [d for d in book[1].get_drawings() if abs(d["width"] - 0.55) < 0.001]
+    # 30 examples, 6 double initials, 3 double finals. Split the line at ㅗ in 소·조·초.
+    assert len(guides) == (30 + 6 + 3) * 3 + 3
+    for item in guides:
+        rect = item["rect"]
+        assert 427 <= rect.x0 <= rect.x1 <= book[1].rect.width - 36
+        assert 162 < rect.y0 <= rect.y1 < 452
+    assert "0.400" in book[1].get_text() and "0.500" in book[1].get_text()
 
 
 with pymupdf.open(args.pdf or public / default) as book:
     if args.large:
         assert len(book) == 470 and len(book.get_toc()) == 47
+        assert "한봄체 0.500" in book[0].get_text()
         for index, page in enumerate(book):
             start = index * 5
             data = letters[start : start + 5]

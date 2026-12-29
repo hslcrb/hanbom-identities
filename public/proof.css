@@ -11,13 +11,14 @@
 .proof .settings{background:var(--paper);padding:14px 24px;border-radius:16px 16px 0 0;font-size:15px}
 .proof .originals{gap:4px}
 .proof .originals span{margin-right:10px}
-.proof .originals button{width:44px;height:44px;font:400 26px/1 Hanbom;letter-spacing:0;border-radius:9px;color:var(--wine)}
-.proof .originals button[aria-pressed=true]{background:var(--wine);color:white}
-.proof .originals button[aria-pressed=false]:hover{background:#a6205210}
-.proof .adjust{gap:26px}
+.proof :is(.originals,.end-examples) button{width:44px;height:44px;font:400 26px/1 Hanbom;letter-spacing:0;border-radius:9px;color:var(--wine)}
+.proof :is(.originals,.end-examples) button[aria-pressed=true]{background:var(--wine);color:white}
+.proof :is(.originals,.end-examples) button[aria-pressed=false]:hover{background:#a6205210}
+.proof .adjust{gap:18px}
 .proof .adjust label{cursor:pointer;min-height:40px}
 .proof .adjust input[type=range]{width:clamp(90px,12vw,155px);margin:0}
-.proof #guides{width:17px;height:17px;margin:0;cursor:pointer}
+.proof .adjust input[type=checkbox]{width:17px;height:17px;margin:0;cursor:inherit}
+.proof .adjust label:has(:disabled){color:var(--muted);cursor:default}
 .proof output{min-width:47px;font-variant-numeric:tabular-nums}
 .proof .specimens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:clamp(16px,3vh,32px)}
 .proof figure{margin:0;display:grid;grid-template-rows:auto var(--extent);gap:16px;place-items:center}
@@ -25,7 +26,9 @@
 .proof figcaption{font-size:15px}
 .proof figcaption b{margin-left:4px}
 .proof #code{font-size:13px;color:var(--muted);letter-spacing:.02em;margin-left:6px}
-.proof .character{width:var(--size);height:var(--size);fill:currentColor;stroke:none;font:400 1000px/1 Hanbom;letter-spacing:0}
+.proof .character{width:var(--size);height:var(--size);fill:currentColor;stroke:none;font:400 1000px/1 Hanbom;letter-spacing:0;text-rendering:geometricPrecision}
+.proof #end-lines path{fill:none;stroke:#c02d65;stroke-width:1.25;stroke-dasharray:4 3;stroke-linecap:butt;vector-effect:non-scaling-stroke}
+.proof .sheet:not(:has(#ends:checked)) #end-lines{display:none}
 .proof .sheet:has(#guides:checked) .character{
   outline:1px solid #a6205220;
   background-image:linear-gradient(#a6205216 1px,transparent 1px),linear-gradient(90deg,#a6205216 1px,transparent 1px),linear-gradient(#a6205226 1px,transparent 1px),linear-gradient(90deg,#a6205226 1px,transparent 1px);
@@ -39,8 +42,11 @@
 .proof .paging p,.proof .hint{color:var(--muted);font-size:15px}
 .proof .paging p{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .proof .paging strong{color:var(--text)}
-.proof .hint{text-align:center;margin:20px auto 0;font-weight:450}
-@media(max-width:850px){
+.proof .end-examples,.proof .end-examples div{display:flex;align-items:center;justify-content:center}
+.proof .end-examples{flex-wrap:wrap;gap:6px 16px;font-size:15px;margin:16px 0 8px;text-align:center}
+.proof .end-examples button{width:clamp(29px,9.5vw,42px);height:42px;font-size:22px}
+.proof .hint{text-align:center;margin:auto;font-weight:450}
+@media(max-width:920px){
  .proof .settings{flex-direction:column;gap:6px;padding:12px}
  .proof .adjust input[type=range]{width:145px}
 }
@@ -51,11 +57,17 @@
  .proof .originals,.proof .adjust{justify-content:space-between;gap:2px}
  .proof .originals button{width:14%;font-size:23px}
  .proof .originals span,.proof .paging button span{display:none}
- .proof .adjust input[type=range]{width:29vw}
+ .proof .adjust label{gap:6px}
+ .proof .adjust input[type=range]{width:24vw}
  .proof .paging{padding:12px 8px;gap:4px}
  .proof .paging button{min-width:0;padding-inline:10px;gap:4px}
  .proof .paging svg{width:16px}
- .proof .settings,.proof .paging p,.proof figcaption,.proof .hint{font-size:14px}
+ .proof .settings,.proof .paging p,.proof figcaption,.proof .hint,.proof .end-examples{font-size:14px}
  .proof #code{font-size:11px;margin-left:2px}
  .proof .hint{max-width:27em}
+ .proof .end-examples button{font-size:20px}
+}
+@media(max-width:400px){
+ .proof .adjust span{display:none}
+ .proof output{min-width:39px}
 }
