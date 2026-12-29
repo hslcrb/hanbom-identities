@@ -8,6 +8,7 @@ CHARS = (ROOT.parent / "public/characters.txt").read_text(encoding="utf-8")
 LOGO = "한봄고등학교"
 BLOCKS = (("a", 0, 564), ("b", 564, 1128), ("d", 1128, 1692), ("c", 1692, 2350))
 PATH = re.compile(
+    r"F[0-9]{6}(?:[0-9]{6}|Q[0-9]{12}|C[0-9]{18})+Z|"
     r"(?:(?:[1-9]|1[0-8])(?:\.[05])?:)?(?:O[0-9]{6}|[0-9]{4}(?:[0-9]{4}|Q[0-9]{8}|C[0-9]{12})+Z?)"
 )
 
@@ -42,5 +43,5 @@ def check():
 if __name__ == "__main__":
     strokes = check()
     print(
-        f"KS X 1001 · 교명 6자 + 펜 원고 {len(strokes):,}자 · {sum(map(len, strokes.values())):,}획"
+        f"KS X 1001 · 교명 6자 + 펜 원고 {len(strokes):,}자 · {sum(map(len, strokes.values())):,}개 경로"
     )

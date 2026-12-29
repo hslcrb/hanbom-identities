@@ -7,7 +7,25 @@ import pathops
 PAPER = Path(__file__).parent / "pen"
 
 
+def filled(spec):
+    """Read a closed outline in absolute 1/1000 em coordinates without stroking it."""
+    if not re.fullmatch(r"F[0-9]{6}(?:[0-9]{6}|Q[0-9]{12}|C[0-9]{18})+Z", spec):
+        raise ValueError("outline syntax " + spec)
+    p = pathops.Path()
+    p.moveTo(int(spec[1:4]) / 10, int(spec[4:7]) / 10)
+    for part in re.findall(r"Q[0-9]{12}|C[0-9]{18}|[0-9]{6}", spec[7:-1]):
+        cmd = {"Q": p.quadTo, "C": p.cubicTo}.get(part[0], p.lineTo)
+        cmd(*(int(n) / 10 for n in re.findall(r"[0-9]{3}", part)))
+    p.close()
+    # Give filled paths the same winding as the outside of expanded pen strokes.
+    if p.clockwise:
+        p.reverse()
+    return p
+
+
 def outline(spec):
+    if spec.startswith("F"):
+        return filled(spec)
     token, colon, path = spec.partition(":")
     width = float(token) if colon else 12
     if not colon:

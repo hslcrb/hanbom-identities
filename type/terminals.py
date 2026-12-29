@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from fontTools.misc.roundTools import otRound
@@ -18,7 +19,11 @@ def branches(char, paths):
     first, rest = divmod(ord(char) - 0xAC00, 588)
     initial = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"[first]
     final = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"[rest % 28]
-    if initial in "ㅅㅆ":
+    if initial in "ㅆㅉ" and paths[2 if initial == "ㅉ" else 0].startswith("F"):
+        offset = 2 if initial == "ㅉ" else 0
+        for i in range(2):
+            yield paths[offset + i], None, paths[i] if offset else None
+    elif initial in "ㅅㅆ":
         yield paths[0], paths[1], None
         if initial == "ㅆ":
             yield paths[2], paths[3], None
@@ -30,6 +35,10 @@ def branches(char, paths):
         yield paths[2], paths[3], paths[0]
         yield paths[4], paths[5], paths[1]
 
+    if final == "ㅆ" and paths[-1].startswith("F"):
+        yield paths[-2], None, None
+        yield paths[-1], None, None
+        return
     if final == "ㅆ":
         yield paths[-4], paths[-3], None
     if final in "ㅅㅆㄳㄽㅄ":
@@ -64,7 +73,37 @@ def cap(x, y, pen):
     return (10 * x, 880 - otRound(center + 5 * pen), 880 - otRound(center - 5 * pen))
 
 
+def check_drawn_pair(char, contours, spec, bar):
+    """Verify a filled contour against actual cap segments, including the two inner tips."""
+    assert re.fullmatch(r"F\d{12}C\d{24}C\d{18}C\d{24}C\d{24}Z", spec), (char, spec)
+    pts = [(int(x), int(y)) for x, y in re.findall(r"(\d{3})(\d{3})", spec)]
+    (stem_l, top), (stem_r, other_top) = pts[0], pts[-1]
+    (x1, cap_top), (x, bottom) = pts[4:6]
+    (x2, other_bottom), (u, other_cap_top) = pts[11:13]
+    axis, notch = pts[8]
+    assert x1 == x < stem_l < axis < stem_r < u == x2, (char, spec)
+    assert top == other_top < notch < cap_top == other_cap_top < bottom == other_bottom, char
+    assert bottom - cap_top == stem_r - stem_l, (char, "stem weight", spec)
+    assert pts[1][0] == pts[2][0] == stem_l and pts[-2][0] == pts[-3][0] == stem_r, char
+    assert pts[1][1] == pts[-2][1] and pts[1][1] < notch, char
+    assert all(x1 <= x <= x2 and top <= y <= bottom for x, y in pts), char
+    assert all(a <= b for (_, a), (_, b) in zip(pts[:5], pts[1:6])), char
+    assert all(a >= b for (_, a), (_, b) in zip(pts[12:], pts[13:])), char
+    expected = {(x1, cap_top, bottom), (x2, cap_top, bottom)}
+    guide = [x1, x2, bottom, bottom - cap_top]
+    if bar:
+        l, t, r, b = (int(n) for n in re.findall(r"\d{2}", bar.split(":")[-1]))
+        assert (10*l, 10*t, 10*r, 10*b) == (x1, top, x2, top), (char, bar, spec)
+        assert width(bar)*10 == bottom - cap_top, char
+        expected.update((cap(l, t, width(bar)), cap(r, b, width(bar))))
+        guide.append(cap(l, t, width(bar))[1])
+    assert any(expected <= edges for edges in contours), (char, "TTF ends", expected)
+    return guide
+
+
 def measure(char, contours, left, right, bar):
+    if right is None:
+        return check_drawn_pair(char, contours, left, bar)
     pen = width(left)
     assert pen == width(right), (char, left, right)
     for leg in (left, right):
