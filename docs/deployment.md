@@ -134,7 +134,7 @@ GitHub의 [d369726](https://github.com/hslcrb/hanbom-identities/commit/d369726)�
 
 ## 한봄체 0.600과 ‘커닝 적용’
 
-GitHub의 [1b06972](https://github.com/hslcrb/hanbom-identities/commit/1b06972) 푸시로 글꼴과 웹 화면이 배포됐다. Cloudflare Pages의 배포 ID는 `9faa8d1d-721f-4580-9e1f-6ffebc2ec112`다. 이어서 [571cde2](https://github.com/hslcrb/hanbom-identities/commit/571cde2)에서 [바뀐 312자 비교표](https://info.hanbom.bi.rhee.life/Hanbom-Changes.pdf?v=0.600)와 첫 화면의 링크가 배포됐다. 배포 ID는 `6900dc29-c447-4434-84fd-45dabf68d470`다. 두 배포 모두 GitHub 푸시가 시작했고 운영 도메인은 활성 상태였다.
+GitHub의 [1b06972](https://github.com/hslcrb/hanbom-identities/commit/1b06972) 푸시로 글꼴과 웹 화면이 배포됐다. Cloudflare Pages의 배포 ID는 `9faa8d1d-721f-4580-9e1f-6ffebc2ec112`다. 이어서 [571cde2](https://github.com/hslcrb/hanbom-identities/commit/571cde2)에서 [바뀐 312자 비교표](changes-0600.pdf)와 첫 화면의 링크가 배포됐다. 배포 ID는 `6900dc29-c447-4434-84fd-45dabf68d470`다. 두 배포 모두 GitHub 푸시가 시작했고 운영 도메인은 활성 상태였다.
 
 [웹 미리보기](https://info.hanbom.bi.rhee.life/#type)의 ‘시·씨 비교’, ‘글자 사이’, ‘커닝 적용’과 다운로드 창의 9개 링크를 운영 도메인에서 확인했다. [‘씨’와 ‘한’ 대조](https://info.hanbom.bi.rhee.life/proof.html#씨/한)는 1,346번째 글자를 열었다. 초성 ㅆ의 기준선 두 쌍과 선택 예시 20개가 표시됐다.
 
@@ -156,3 +156,30 @@ GitHub의 [1b06972](https://github.com/hslcrb/hanbom-identities/commit/1b06972) 
 | proof.css | 5,287 | 3721815599 |
 | guides.json | 29,339 | 3951143762 |
 | Hanbom-Changes.pdf | 176,740 | 536753757 |
+
+<a id="release-0700"></a>
+
+## 0.700과 교명 전체 비교
+
+* [596783a](https://github.com/hslcrb/hanbom-identities/commit/596783a)에서 TTF, WOFF2, 개별 SVG 2,350개, 내려받기 묶음, 교정표 3종과 원본 여섯 글자를 함께 보는 화면을 배포했다. Pages 배포 ID는 `cc999cf9-3311-4a49-aaac-89ff79a6fcbb`다.
+* [0dcdb39](https://github.com/hslcrb/hanbom-identities/commit/0dcdb39)에서 직접 입력한 짧은 문구가 원본 옆에서 두 줄로 갈라지던 문제를 고쳤다. Pages 배포 ID는 `f536d871-45e9-4b6c-9310-f12dc9f16de0`다. 두 배포 모두 GitHub 푸시에서 시작해 성공했고 운영 도메인은 활성 상태였다.
+* [한봄체 미리보기](https://info.hanbom.bi.rhee.life/#type)에 0.700과 2,350자 지원 문구가 뜨고 내려받기 창에 142쪽, 27쪽, 470쪽 PDF가 표시됐다. [값](https://info.hanbom.bi.rhee.life/proof.html#값/전체)은 10번째 글자로 열렸고 선택할 예시가 28개였다. [썼](https://info.hanbom.bi.rhee.life/proof.html#썼/전체)은 1,294번째 글자였으며 원본 여섯 칸과 위아래 ㅆ의 끝선 네 쌍이 표시됐다.
+
+운영 주소의 해당 파일만 캐시를 비웠다. HTML 2개, 아래 나머지 12개의 기본 주소와 `?v=0.700` 주소까지 총 26개 응답이 HTTP 200이었다. 모두 로컬 파일과 길이 및 Adler-32 값이 일치했다. 같은 이름의 다운로드 파일은 다음 판에서 바뀔 수 있다. 당시 파일은 [0dcdb39의 public 폴더](https://github.com/hslcrb/hanbom-identities/tree/0dcdb39/public)에서 찾을 수 있다.
+
+| 파일 | 바이트 | Adler-32 (10진수) |
+| --- | ---: | ---: |
+| index.html | 13,935 | 3070948615 |
+| proof.html | 5,724 | 2994959641 |
+| fonts/HanbomDisplay.ttf | 460,500 | 2790051305 |
+| fonts/HanbomDisplay.woff2 | 96,132 | 2622292345 |
+| Hanbom-Identity.zip | 264,186 | 2848916772 |
+| Hanbom-Glyphs.zip | 1,073,989 | 2408974576 |
+| Hanbom-Proof.pdf | 272,226 | 745591737 |
+| Hanbom-Proof-Large.pdf | 771,184 | 3975287372 |
+| main.js | 7,542 | 3107048162 |
+| style.css | 17,234 | 2660641755 |
+| proof.js | 7,866 | 92095133 |
+| proof.css | 7,018 | 229301313 |
+| guides.json | 29,363 | 2708385896 |
+| Hanbom-Changes.pdf | 438,899 | 107314375 |
