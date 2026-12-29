@@ -82,7 +82,8 @@ def check_drawn_pair(char, contours, spec, bar):
     (x2, other_bottom), (u, other_cap_top) = pts[11:13]
     axis, notch = pts[8]
     assert x1 == x < stem_l < axis < stem_r < u == x2, (char, spec)
-    assert top == other_top < notch < cap_top == other_cap_top < bottom == other_bottom, char
+    assert top == other_top < cap_top == other_cap_top < bottom == other_bottom, char
+    assert top < notch < bottom and pts[7][1] > notch and pts[9][1] > notch, char
     assert bottom - cap_top == stem_r - stem_l, (char, "stem weight", spec)
     assert pts[1][0] == pts[2][0] == stem_l and pts[-2][0] == pts[-3][0] == stem_r, char
     assert pts[1][1] == pts[-2][1] and pts[1][1] < notch, char
