@@ -1,4 +1,4 @@
-# 한봄체 0.400 원고
+# 한봄체 0.500 원고
 
 ‘한봄고등학교’는 [가로형 로고](../public/logos/hanbom-fulllogo.svg)의 여섯 글자를 살렸다. [logotype.map](logotype.map)에 각 글자의 중심과 원본에서 읽을 구간을 적었다. 나머지 2,344자는 한 글자씩 [펜 원고](pen/)에 썼다. 글자를 나누어 놓는 규칙이나 공통 자모 파일은 쓰지 않는다.
 
@@ -21,19 +21,21 @@
 python -m pip install -r type/requirements.txt
 python type/check.py
 python type/compile.py
+python type/terminals.py --guides
 python type/export_svg.py
 (cd public && zip -X Hanbom-Identity.zip logos/*.svg fonts/HanbomDisplay.* characters.txt)
 python type/verify.py
+python type/terminals.py
 python tests/assets.py
 ```
 
-[ink.py](ink.py)는 펜 끝을 평평하게 두고 지정한 굵기만큼 선을 넓힌다. [compile.py](compile.py)는 겹친 면을 합치고 1,000단위 글꼴에 맞춰 좌표와 곡선을 변환한다. 빠진 글자가 있으면 검사를 중단한다. [verify.py](verify.py)에서만 글자의 유니코드 값을 초성·중성·종성으로 나눠서 막힌 공간이나 빠진 원이 있는지 확인한다. 이 검사는 원고를 바꾸지 않는다.
+[ink.py](ink.py)는 펜 끝을 평평하게 두고 지정한 굵기만큼 선을 넓힌다. [compile.py](compile.py)는 겹친 면을 합치고 1,000단위 글꼴에 맞춰 좌표와 곡선을 변환한다. 빠진 글자가 있으면 검사를 중단한다. [verify.py](verify.py)와 [terminals.py](terminals.py)는 검사할 때 글자의 유니코드 값을 초성·중성·종성으로 나눠서 막힌 공간, 빠진 원, 각 획의 끝면을 확인한다. 이 검사는 원고를 바꾸지 않는다.
 
 [TTF](../public/fonts/HanbomDisplay.ttf)와 [WOFF2](../public/fonts/HanbomDisplay.woff2)는 KS X 1001 한글 2,350자와 공백을 담고 있다. 낱자, 다른 한글 음절, 숫자와 영문 등은 다른 글꼴로 표시된다. 제목용 시안이며 학교의 공식 서체로 지정된 바 없다.
 
 ## 원본과 비교하려면
 
-[교정표 PDF](../public/Hanbom-Proof.pdf)의 1쪽은 교명 여섯 글자와 비슷한 글자, 2쪽은 두 버전의 차이, 3~27쪽은 원본 교명과 전체 글자다. 다음 명령은 이전 글꼴을 Git의 `fe8a778`에서 읽는다. 이력이 없는 복제본에서는 `--old-font` 뒤에 0.300 TTF 경로를 붙이면 된다.
+[교정표 PDF](../public/Hanbom-Proof.pdf)의 1쪽은 교명 여섯 글자와 비슷한 글자, 2쪽은 두 버전의 차이, 3~27쪽은 원본 교명과 전체 글자다. 다음 명령은 이전 글꼴을 Git의 `9d87f51`에서 읽는다. 이력이 없는 복제본에서는 `--old-font` 뒤에 0.400 TTF 경로를 붙이면 된다.
 
 ```sh
 python -m pip install reportlab==4.4.9
@@ -62,3 +64,11 @@ mkdir -p .work
 git show fe8a778:public/fonts/HanbomDisplay.ttf > .work/HanbomDisplay-0300.ttf
 python type/spacing.py .work/HanbomDisplay-0300.ttf
 ```
+
+## 0.500의 획 끝 검사
+
+[terminals.py](terminals.py)는 완성한 글자에서 ㅅ·ㅈ·ㅊ 계열의 두 획이 갈라지는 점, 좌우 대칭, 펜 굵기, 끝점의 높이와 방향을 확인한다. TTF에서 같은 윤곽을 따라가며 실제로 수직인 직선이 그 자리에 남았는지도 확인한다. ㅈ·ㅊ에서는 가로획 양쪽과 비교한다. ㅆ·ㅉ에서는 네 발의 높이도 비교한다.
+
+`--guides`를 붙이면 검사를 통과한 다음 [guides.json](../public/guides.json)에 측정값을 기록한다. 일반 실행은 기존 파일과 대조만 한다. 글자 하나에 한 쌍 이상이 들어간다. 순서대로 왼쪽 x, 오른쪽 x, 두 발의 바닥 y, 끝면의 길이다. 가로획이 있으면 위쪽 y가 하나 더 붙는다. 웹과 PDF에서는 이 값을 읽어 비교선을 그린다. 글꼴 제작에는 이 파일이 필요하지 않다.
+
+`차`의 값은 `[[70,590,850,120,200]]`이다. 왼쪽 위를 원점으로 하고 한 변을 1,000으로 봤을 때 가로획은 y=200에서 시작한다. 두 발의 끝면은 x=70과 590에 있고 각각 y=730부터 850까지 이어진다. [원고의 100칸 표기와 수정 전후 비교](../docs/glyph-review.md#review-0500)도 참고할 수 있다.

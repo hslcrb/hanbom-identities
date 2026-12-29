@@ -104,3 +104,28 @@ GitHub의 [d369726](https://github.com/hslcrb/hanbom-identities/commit/d369726)�
 | Hanbom-Proof-Large.pdf | 757,055 | 3604972046 |
 | main.js | 7,182 | 2088065476 |
 | style.css | 16,848 | 3581254666 |
+
+<a id="deploy-0500"></a>
+## 한봄체 0.500과 획 끝선
+
+[95d29bb](https://github.com/hslcrb/hanbom-identities/commit/95d29bb)를 main에 푸시한 뒤 Cloudflare Pages에서 GitHub 자동 배포를 확인했다. 배포 번호는 `aeffed21-93d5-4922-bf61-034514e6ad7e`다. Cloudflare가 기록한 완료 시각은 2026년 12월 29일 03시 55분 28초 UTC다. 도메인 `info.hanbom.bi.rhee.life`의 상태는 `active`였다.
+
+기본 주소에서 바뀐 항목만 캐시를 비웠다. 운영 도메인을 Cloudflare Browser Rendering으로 열었을 때 ‘한봄체 0.500 · 한글 2,350자 지원’, 입력 예시 7개, 내려받기 9개가 표시됐다. [차와 한](https://info.hanbom.bi.rhee.life/proof.html#차/한)에는 원본 ‘한’, 비교 글자 ‘차’, 순번 1,779, 점선 한 쌍이 표시됐다.
+
+첫 화면과 글자 비교 화면은 각각 한 번, 아래 나머지 11개는 기본 주소와 `?v=0.500` 주소로 각각 확인했다. 24개 모두 HTTP 200으로 응답했고 바이트 수와 Adler-32 값이 저장소의 파일과 일치했다.
+
+| 파일 | 바이트 | Adler-32 (10진수) |
+| --- | ---: | ---: |
+| index.html | 13,240 | 2185485306 |
+| proof.html | 4,266 | 578178434 |
+| fonts/HanbomDisplay.ttf | 418,164 | 442809996 |
+| fonts/HanbomDisplay.woff2 | 72,912 | 3036137375 |
+| Hanbom-Identity.zip | 213,154 | 2783724651 |
+| Hanbom-Glyphs.zip | 1,051,103 | 4192493207 |
+| Hanbom-Proof.pdf | 257,348 | 1145445927 |
+| Hanbom-Proof-Large.pdf | 759,029 | 2095079430 |
+| main.js | 7,182 | 2192333253 |
+| style.css | 16,848 | 378510347 |
+| proof.js | 5,399 | 2769367513 |
+| proof.css | 4,709 | 3836516006 |
+| guides.json | 29,339 | 3951143762 |
