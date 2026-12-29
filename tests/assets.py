@@ -42,7 +42,7 @@ for pairs in guides.values():
     for lft, rgt, base, pen, *bar in pairs:
         assert 0 <= lft < rgt <= 1000 and 0 < pen < base <= 1000
         assert not bar or len(bar) == 1 and 0 <= bar[0] < base - pen
-for proof in ('Hanbom-Proof.pdf', 'Hanbom-Proof-Large.pdf'):
+for proof in ('Hanbom-Proof.pdf', 'Hanbom-Proof-Large.pdf', 'Hanbom-Changes.pdf'):
     assert proof in files and (site/proof).read_bytes().startswith(b'%PDF-')
 assert 'proof.html' in files
 ids.clear()

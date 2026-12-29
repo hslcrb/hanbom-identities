@@ -17,6 +17,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import landscape, A3, A4
 from check_kerning import pair_adjustment
+from check_forks import BASELINE, compare
 
 root = Path(__file__).resolve().parents[1]
 fonts = root / "public/fonts"
@@ -27,13 +28,17 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
     "--old-font", type=Path, help="Path to the 0.500 TTF if git history is unavailable"
 )
-parser.add_argument(
+formats = parser.add_mutually_exclusive_group()
+formats.add_argument("--changes", action="store_true", help="All changed drawings at 96 pt")
+formats.add_argument(
     "--large", action="store_true", help="A3 pages with five comparisons at 114 pt"
 )
 parser.add_argument("--out", type=Path)
 opt = parser.parse_args()
 if opt.out is None:
     target = "Hanbom-Proof-Large.pdf" if opt.large else "Hanbom-Proof.pdf"
+    if opt.changes:
+        target = "Hanbom-Changes.pdf"
     opt.out = root / ".work" / target
 
 
@@ -57,7 +62,7 @@ if not opt.large:
             [
                 "git",
                 "show",
-                "f1b0e29d2339ba6cc0ecd796adc0da9701c13c39:public/fonts/HanbomDisplay.ttf",
+                BASELINE + ":public/fonts/HanbomDisplay.ttf",
             ],
             cwd=root,
         )
@@ -76,7 +81,7 @@ for name, weight in [("ui", 460), ("heading", 710)]:
         pdfmetrics.registerFont(face)
 
 opt.out.parent.mkdir(parents=True, exist_ok=True)
-paper = landscape(A3 if opt.large else A4)
+paper = landscape(A3 if opt.large or opt.changes else A4)
 width, height = paper
 ink = "#231f24"
 grey = "#676166"
@@ -173,6 +178,58 @@ if opt.large:
     large_proof()
     pdf.save()
     raise SystemExit(0)
+
+
+def changed_proof():
+    def geometry(font, name):
+        g = font["glyf"][name]
+        return g.coordinates, g.flags, g.endPtsOfContours
+
+    with OpenFont(BytesIO(previous)) as old, OpenFont(fonts / "HanbomDisplay.ttf") as new:
+        cmap = new.getBestCmap()
+        changed = [c for c in text if geometry(old, cmap[ord(c)]) != geometry(new, cmap[ord(c)])]
+        openings = {}
+        for char, before, after, bottom in compare(old, new):
+            part = "받침" if bottom == 940 else "초성"
+            openings.setdefault(char, []).append((part, before, after))
+    assert len(changed) == 312 and set(openings) <= set(changed)
+    pdf.setTitle("한봄체 0.600  /  바뀐 312자")
+    pdf.setSubject("원본 교명과 한봄체 두 판의 윤곽 대조, 쌍자음의 갈림 높이")
+    for offset in range(0, len(changed), 6):
+        row = changed[offset:offset + 6]
+        key = f"changes-{offset}"
+        pdf.bookmarkPage(key)
+        pdf.addOutlineEntry(f"{offset+1:03d} – {offset+6:03d}    {row[0]} – {row[-1]}", key)
+        write(44, 42, "한봄체   /   바뀐 312자", 19, "heading", ruby)
+        write(width-44, 41, "0.500    →    0.600      /      96 pt", 14, "heading", grey, True)
+        write(46, 81, "원본 교명", 13, "heading")
+        write(707, 81, "이전판  0.500", 13, "heading", grey)
+        write(849, 81, "교정판  0.600", 13, "heading", ruby)
+        write(990, 81, "글자 번호와 갈림 높이", 13, "heading")
+        for i, char in enumerate(row):
+            top = 95 + 111 * i
+            box(824, top, 140, 111, paperfill)
+            line(44, width-44, top)
+            baseline = top + 91
+            specimen(44, baseline, logo, 96, 102, "new", ink)
+            write(698, baseline, char, 96, "old", grey)
+            write(846, baseline, char, 96, "new", ruby)
+            write(990, top + 34, f"{text.index(char)+1:04d}    U+{ord(char):04X}", 13, "heading")
+            for j, (part, earlier, current) in enumerate(openings.get(char, [])):
+                write(990, top+59+j*20, f"{part}     {earlier}   →   {current}", 13, "ui", ruby)
+            if char not in openings:
+                write(990, top + 59, "획 굵기와 비율", 13, "ui", grey)
+        line(44, width-44, 761)
+        write(44, 804, "ㅆ과 ㅉ은 두 획 사이 흰 공간의 꼭짓점까지 위에서부터 쟀습니다. 한 칸은 글자 높이의 1/1,000입니다.", 13, "ui", grey)
+        write(width-44, 804, f"{offset//6+1:02d}    /    52", 13, "heading", ruby, True)
+        pdf.showPage()
+
+
+if opt.changes:
+    changed_proof()
+    pdf.save()
+    raise SystemExit(0)
+
 
 setup(1, "한봄체   /   원본과 나란히")
 write(36, 95, "한봄체 교정표", 32, "heading")
