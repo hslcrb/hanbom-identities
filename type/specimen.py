@@ -1,4 +1,4 @@
-"""Typeset the 0.500 vs 0.600 comparison or a large, one-syllable-per-row proof.
+"""Typeset the 0.600 vs 0.700 comparison or a large, one-syllable-per-row proof.
 
 Use the repository's font files. This command only writes a PDF.
 """
@@ -17,7 +17,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import landscape, A3, A4
 from check_kerning import pair_adjustment
-from check_forks import BASELINE, compare
+
+BASELINE = "905bbc36bd8e072fea46e9fa3f0b0630d07900fa"
 
 root = Path(__file__).resolve().parents[1]
 fonts = root / "public/fonts"
@@ -26,7 +27,7 @@ text = (root / "public/characters.txt").read_text(encoding="utf-8")
 assert len(text) == 2350
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
-    "--old-font", type=Path, help="Path to the 0.500 TTF if git history is unavailable"
+    "--old-font", type=Path, help="Path to the 0.600 TTF if git history is unavailable"
 )
 formats = parser.add_mutually_exclusive_group()
 formats.add_argument("--changes", action="store_true", help="All changed drawings at 96 pt")
@@ -49,11 +50,12 @@ def register(name, data, version):
     # ReportLab otherwise reuses a registered dynamic font with the same
     # PostScript name, even if the second TTF contains different outlines.
     if name == "old":
-        face.face.name += b"-0500"
+        face.face.name += b"-0600"
     pdfmetrics.registerFont(face)
 
 
-register("new", (fonts / "HanbomDisplay.ttf").read_bytes(), "0.600")
+current = (fonts / "HanbomDisplay.ttf").read_bytes()
+register("new", current, "0.700")
 if not opt.large:
     previous = (
         opt.old_font.read_bytes()
@@ -67,7 +69,7 @@ if not opt.large:
             cwd=root,
         )
     )
-    register("old", previous, "0.500")
+    register("old", previous, "0.600")
 
 for name, weight in [("ui", 460), ("heading", 710)]:
     with OpenFont(fonts / "PretendardVariable.woff2", recalcTimestamp=False) as font:
@@ -92,9 +94,9 @@ pdf = Canvas(str(opt.out), pagesize=paper, pageCompression=1, invariant=1)
 pdf.setTitle("한봄체 확대 교정표 · 한글 2,350자" if opt.large else "한봄체 교정표 · 한글 2,350자")
 pdf.setAuthor("Hanbom Identities")
 pdf.setSubject(
-    "교명 원본과 한봄체 0.600 한글 2,350자의 일대일 대조"
+    "교명 원본과 한봄체 0.700 한글 2,350자의 일대일 대조"
     if opt.large
-    else "한봄체 0.500과 0.600의 ㅆ·ㅉ 곡선과 획 끝 비교"
+    else "한봄체 0.600과 0.700의 초성과 겹받침 비교"
 )
 pdf.setCreator("Hanbom Identities")
 
@@ -124,7 +126,7 @@ def setup(num, section):
     write(
         36,
         573,
-        "한봄고등학교 아이덴티티     ·     한봄체 0.600     /     KS X 1001",
+        "한봄고등학교 아이덴티티     ·     한봄체 0.700     /     KS X 1001",
         9.5,
         "ui",
         grey,
@@ -169,7 +171,7 @@ def large_proof():
             write(1000, top + 89, f"U+{ord(ch):04X}", 14, "ui", grey)
         line(44, width - 44, 772)
         pdf.line(828, height - 92, 828, height - 772)
-        write(44, 809, "한봄체 0.600     /     KS X 1001     /     114 pt", 12, "ui", grey)
+        write(44, 809, "한봄체 0.700     /     KS X 1001     /     114 pt", 12, "ui", grey)
         write(width - 44, 809, f"{index:03d}   /   {total}", 12, "heading", ruby, True)
         pdf.showPage()
 
@@ -180,33 +182,54 @@ if opt.large:
     raise SystemExit(0)
 
 
-def changed_proof():
-    def geometry(font, name):
-        g = font["glyf"][name]
-        return g.coordinates, g.flags, g.endPtsOfContours
+def revisions():
+    """Read the two finished faces. A spacing-only update has no new silhouette."""
+    def shape(glyph):
+        return glyph.coordinates, glyph.flags, glyph.endPtsOfContours
 
-    with OpenFont(BytesIO(previous)) as old, OpenFont(fonts / "HanbomDisplay.ttf") as new:
-        cmap = new.getBestCmap()
-        changed = [c for c in text if geometry(old, cmap[ord(c)]) != geometry(new, cmap[ord(c)])]
-        openings = {}
-        for char, before, after, bottom in compare(old, new):
-            part = "받침" if bottom == 940 else "초성"
-            openings.setdefault(char, []).append((part, before, after))
-    assert len(changed) == 312 and set(openings) <= set(changed)
-    pdf.setTitle("한봄체 0.600  /  바뀐 312자")
-    pdf.setSubject("원본 교명과 한봄체 두 판의 윤곽 대조, 쌍자음의 갈림 높이")
-    for offset in range(0, len(changed), 6):
-        row = changed[offset:offset + 6]
+    def dimensions(glyph):
+        return glyph.xMax - glyph.xMin, glyph.yMax - glyph.yMin
+
+    with OpenFont(BytesIO(previous)) as old, OpenFont(BytesIO(current)) as new:
+        assert old["head"].unitsPerEm == new["head"].unitsPerEm == 1000
+        before, after = old.getBestCmap(), new.getBestCmap()
+        for number, char in enumerate(text, 1):
+            left = old["glyf"][before[ord(char)]]
+            right = new["glyf"][after[ord(char)]]
+            if shape(left) != shape(right):
+                assert char not in logo, f"Original logotype changed at {char}"
+                yield number, char, dimensions(left), dimensions(right)
+
+
+def changed_proof():
+    changed = list(revisions())
+    count = len(changed)
+    rows = 6
+    pages = max(1, (count + rows - 1) // rows)
+    title = f"바뀐 {count:,}자"
+    pdf.setTitle(f"한봄체 0.700  /  {title}")
+    pdf.setSubject("원본 교명과 한봄체 0.600, 0.700의 글자별 윤곽 대조")
+    for page in range(pages):
+        offset = rows * page
+        group = changed[offset:offset + rows]
         key = f"changes-{offset}"
         pdf.bookmarkPage(key)
-        pdf.addOutlineEntry(f"{offset+1:03d} – {offset+6:03d}    {row[0]} – {row[-1]}", key)
-        write(44, 42, "한봄체   /   바뀐 312자", 19, "heading", ruby)
-        write(width-44, 41, "0.500    →    0.600      /      96 pt", 14, "heading", grey, True)
+        if len(group) > 1:
+            bookmark = f"{offset+1:04d} – {offset+len(group):04d}    {group[0][1]} – {group[-1][1]}"
+        elif group:
+            bookmark = f"{offset+1:04d}    {group[0][1]}"
+        else:
+            bookmark = "바뀐 글자 없음"
+        pdf.addOutlineEntry(bookmark, key)
+        write(44, 42, f"한봄체   /   {title}", 19, "heading", ruby)
+        write(width-44, 41, "0.600    →    0.700      /      96 pt", 14, "heading", grey, True)
         write(46, 81, "원본 교명", 13, "heading")
-        write(707, 81, "이전판  0.500", 13, "heading", grey)
-        write(849, 81, "교정판  0.600", 13, "heading", ruby)
-        write(990, 81, "글자 번호와 갈림 높이", 13, "heading")
-        for i, char in enumerate(row):
+        write(707, 81, "이전판  0.600", 13, "heading", grey)
+        write(849, 81, "교정판  0.700", 13, "heading", ruby)
+        write(990, 81, "글자 번호와 윤곽 크기", 13, "heading")
+        if not group:
+            write(46, 144, "두 판의 한글 2,350자가 모두 같은 윤곽입니다.", 15)
+        for i, (number, char, before, after) in enumerate(group):
             top = 95 + 111 * i
             box(824, top, 140, 111, paperfill)
             line(44, width-44, top)
@@ -214,15 +237,16 @@ def changed_proof():
             specimen(44, baseline, logo, 96, 102, "new", ink)
             write(698, baseline, char, 96, "old", grey)
             write(846, baseline, char, 96, "new", ruby)
-            write(990, top + 34, f"{text.index(char)+1:04d}    U+{ord(char):04X}", 13, "heading")
-            for j, (part, earlier, current) in enumerate(openings.get(char, [])):
-                write(990, top+59+j*20, f"{part}     {earlier}   →   {current}", 13, "ui", ruby)
-            if char not in openings:
-                write(990, top + 59, "획 굵기와 비율", 13, "ui", grey)
-        line(44, width-44, 761)
-        write(44, 804, "ㅆ과 ㅉ은 두 획 사이 흰 공간의 꼭짓점까지 위에서부터 쟀습니다. 한 칸은 글자 높이의 1/1,000입니다.", 13, "ui", grey)
-        write(width-44, 804, f"{offset//6+1:02d}    /    52", 13, "heading", ruby, True)
+            write(990, top + 32, f"{number:04d}    U+{ord(char):04X}", 13, "heading")
+            for j, label in enumerate(("폭", "높이")):
+                write(990, top + 58 + j*21, label, 13, "ui", grey)
+                color = grey if before[j] == after[j] else ruby
+                write(1030, top + 58 + j*21, f"{before[j]}   →   {after[j]}", 13, "ui", color)
+        line(44, width-44, 95 + 111 * len(group))
+        write(44, 804, "번호는 전체 글자표의 순서입니다. 글자 한 칸을 1,000으로 두고 두 판의 윤곽을 감싸는 사각형의 폭과 높이를 적었습니다.", 13, "ui", grey)
+        write(width-44, 804, f"{page + 1}    /    {pages}", 13, "heading", ruby, True)
         pdf.showPage()
+    print(f"{count} changed syllables in {pages} pages.")
 
 
 if opt.changes:
@@ -262,40 +286,40 @@ for i, (reference, letters, label) in enumerate(
 pdf.showPage()
 
 
-def guides(pairs, x, baseline, size, final):
+def guides(pairs, x, baseline, size):
     """Mark the printed tips on page 2 without modifying any glyph outlines."""
-    # Use the same checked TTF measurements as the browser, including the
-    # two inner feet of double consonants. For 썼 and 짰 only mark final ㅆ.
+    # Use browser measurements for both initials and finals when present.
     scale = size / 1000
     guide = "#d99fb2"
-    for a, b, bottom, pen, *bar in (pairs[-2:] if final else pairs):
+    for a, b, bottom, pen, *bar in pairs:
         left, right = x + a * scale, x + b * scale
         y = baseline + (bottom - 880) * scale
         line(left - 0.6, right + 0.6, y, guide, 0.55)
         top = bar[0] - 20 if bar else bottom - pen - 75
         for side in (left, right):
-            pdf.line(side, height - baseline + (880 - top) * scale, side, height - y - (3 if final else 0.8))
+            pdf.line(side, height - baseline + (880 - top) * scale, side, height - y - 0.8)
 
 
 setup(2, "한봄체   /   두 버전 비교")
-write(36, 92, "ㅆ과 ㅉ의 획이 벌어지는 자리", 28, "heading")
+write(36, 92, "초성과 겹받침의 모양", 28, "heading")
 write(
     36,
     118,
-    "‘시·씨’와 ‘지·찌’에서 곡선이 시작되는 높이를 비교해 보세요. 가는 선은 획 끝에 맞췄습니다. 마지막 줄은 받침 ㅆ입니다.",
+    "초성에서 두 획이 벌어지는 곳과 겹받침 사이의 틈을 비교해 보세요. 오른쪽의 가는 선은 ㅅ·ㅈ 계열의 획 끝을 표시합니다.",
     12,
     "ui",
     grey,
 )
-write(36, 151, "이전판  0.500", 11, "heading", grey)
-write(436, 151, "교정판  0.600", 11, "heading", ruby)
-examples = ["시씨사싸상쌍", "지찌자짜장짱", "쌔째써쩌쎄쩨", "쏘쪼쑤쭈쓰쯔", "갔했썼있봤짰"]
+write(36, 151, "이전판  0.600", 11, "heading", grey)
+write(436, 151, "교정판  0.700", 11, "heading", ruby)
+examples = ["쌍씨싸쌔써썼", "짱찌짜째쩌짰", "갔있봤했쌌왔", "값없엾앉얹넋", "갉읽흙닭맑밝"]
+assert len(examples) == 5 and all(len(row) == 6 and set(row) <= set(text) for row in examples)
 measurements = json.loads((fonts.parent / "guides.json").read_text(encoding="utf-8"))
 for i, letters in enumerate(examples):
     y = 162 + 58 * i
     line(36, width - 36, y)
     for j, ch in enumerate(letters):
-        guides(measurements[ch], 436 + j * 64, y + 44, 42, i == len(examples) - 1)
+        guides(measurements.get(ch, []), 436 + j * 64, y + 44, 42)
     specimen(36, y + 44, letters, 42, 64, "old", grey)
     specimen(436, y + 44, letters, 42, 64, "new", ruby)
 line(36, width - 36, 452)
@@ -304,7 +328,7 @@ write(36, 490, "커닝 끔", 11, "heading", grey)
 write(436, 490, "커닝 켬", 11, "heading", ruby)
 write(97, 495, sample, 31, "new", grey)
 # ReportLab's drawString doesn't apply our Hangul GPOS pairs.
-with OpenFont(fonts / "HanbomDisplay.ttf") as face:
+with OpenFont(BytesIO(current)) as face:
     x = 497
     for a, b in zip(sample, sample[1:] + " "):
         write(x, 495, a, 31, "new", ruby)

@@ -64,6 +64,8 @@ with server() as url, sync_playwright() as p:
     page.evaluate('document.fonts.ready')
     assert page.evaluate('document.fonts.check("56px Hanbom","한봄고등학교")')
     assert page.evaluate('[...document.images].filter(i=>i.hasAttribute("src")).every(i=>i.complete && i.naturalWidth)')
+    assert page.locator('.proof-link[href="proof.html#값/전체"]').is_visible()
+    assert page.locator('[data-example="값넋앉읽삶핥"]').inner_text()=='겹받침'
     for width in (1440,1024,820,768,681,680,560,480,390,360,320):
         page.set_viewport_size(dict(width=width,height=850))
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
@@ -94,7 +96,7 @@ with server() as url, sync_playwright() as p:
             assert page.locator('#sample').input_value()==choice.get_attribute('data-example')
             assert choice.get_attribute('aria-pressed')=='true'
             assert '다른 글꼴' not in page.locator('#support').inner_text()
-        assert '0.600' in page.locator('#support').inner_text()
+        assert '0.700' in page.locator('#support').inner_text()
         page.locator('[data-example="시씨상쌍장짱"]').click()
         assert page.locator('#sample').input_value()=='시씨상쌍장짱'
         page.locator('[data-example="시장 쌍수 글씨"]').click()
@@ -137,7 +139,8 @@ with server() as url, sync_playwright() as p:
         page.locator('#find').fill('')
         page.locator('summary').click()
         page.locator('[data-open]').click()
-        assert page.locator('#downloads [download]').count()==9
+        assert page.locator('#downloads [download]').count()==10
+        assert page.locator('#downloads [download][href="Hanbom-Changes.pdf?v=0.700"]').is_visible()
         for link in page.locator('#downloads [download]').all():
             with page.expect_download() as event:
                 link.click()

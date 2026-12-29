@@ -2,8 +2,11 @@
 const $ = selector => document.querySelector(selector);
 const originals = [...document.querySelectorAll('.originals button')];
 const examples = [...document.querySelectorAll('.end-examples button')];
-const [source, sample] = document.querySelectorAll('.character text');
+const sources = $('#sources'), sample = $('#specimen text'), row = $('.specimens');
+const all = $('#all').textContent;
+const schoolName = originals.filter(b => b.id !== 'all').map(b => b.textContent).join('');
 const query = $('#query'), size = $('#size'), ends = $('#ends');
+const zoom = {all: 0, single: 84};
 let letters, index, reference, pendingLink, measurements, showEnds = ends.checked;
 
 // Measurements use the same viewBox as the font. The guides sit behind the ink
@@ -21,29 +24,75 @@ function markEnds(ch) {
   }));
 }
 
-// Keep both glyphs on the same 1,000-unit square, with the font baseline at 880.
+// The full name uses six individual squares so each grid and baseline matches
+// the seventh square. Only the original name scrolls when zoomed.
+function selectSource(ref) {
+  const full = ref === all;
+  const word = full ? schoolName : ref;
+  reference = ref;
+  for (const button of originals) button.setAttribute('aria-pressed', String(button.textContent === ref));
+  $('#original').textContent = word;
+  row.classList.toggle('full', full);
+  $('#zoom').hidden = !full;
+  sources.replaceChildren(...[...word].map(ch => {
+    const glyph = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    glyph.setAttribute('viewBox', '0 0 1000 1000');
+    glyph.classList.add('character');
+    const label = document.createElementNS(glyph.namespaceURI, 'text');
+    label.setAttribute('y', '880');
+    label.textContent = ch;
+    glyph.append(label);
+    return glyph;
+  }));
+  sources.scrollLeft = 0;
+  size.value = full ? zoom.all : zoom.single;
+  resize();
+}
+
+function updatePan() {
+  $('#pan-back').disabled = sources.scrollLeft < 1;
+  $('#pan-forward').disabled = sources.scrollLeft + sources.clientWidth >= sources.scrollWidth - 1;
+}
+
+function pan(direction) {
+  const [first, second] = sources.children;
+  if (second) sources.scrollBy(direction * (second.getBoundingClientRect().x - first.getBoundingClientRect().x), 0);
+}
+
 function resize() {
-  const available = Math.max(innerHeight * .4, innerHeight - 475);
-  const limit = Math.floor(Math.min($('figure').clientWidth - 16, available, 500));
-  const pixels = Math.round(limit * size.value / 100) + 'px';
-  $('.specimens').style.setProperty('--extent', limit + 'px');
-  $('.specimens').style.setProperty('--size', pixels);
+  const full = reference === all;
+  const gap = Math.max(2, Math.floor(row.clientWidth / 210));
+  const width = Math.floor(row.getBoundingClientRect().width) - 4 * gap;
+  const available = Math.max(260, innerHeight * .4, innerHeight - 440);
+  const limit = Math.floor(Math.min(width / 2, available, 560));
+  const start = full ? Math.floor((width - 5 * gap) / 7) : limit / 2;
+  const px = Math.round(start + (limit - start) * size.value / 100);
+  const pixels = px + 'px';
+  row.style.setProperty('--gap', gap + 'px');
+  row.style.setProperty('--extent', (full ? px : limit) + 'px');
+  row.style.setProperty('--size', pixels);
+  // Show only whole squares at a time on the left, even between zoom levels.
+  const visible = Math.min(6, Math.floor((width - px + gap) / (px + gap)));
+  row.style.setProperty('--source-width', (visible * (px + gap) - gap) + 'px');
   $('output').textContent = pixels;
   size.setAttribute('aria-valuetext', pixels);
+  const overflow = full && sources.scrollWidth > sources.clientWidth;
+  $('#pan').hidden = !overflow;
+  $('#zoom').textContent = overflow ? '축소' : '확대';
+  sources.tabIndex = overflow ? 0 : -1;
+  updatePan();
 }
 
 function show(i, ref, repeating = false) {
   if (i < 0 || i >= letters.length) return;
   index = i;
-  reference = ref;
+  if (reference !== ref) selectSource(ref);
   const ch = letters[i];
-  for (const button of originals) button.setAttribute('aria-pressed', String(button.textContent === ref));
-  source.textContent = $('#original').textContent = ref;
   sample.textContent = $('#letter').textContent = ch;
   markEnds(ch);
   $('#code').textContent = 'U+' + ch.codePointAt(0).toString(16).toUpperCase();
   $('#position').textContent = (i + 1).toLocaleString('ko-KR');
-  $('#announcement').textContent = '원본 ' + ref + ', 한봄체 ' + ch + ', ';
+  $('#announcement').textContent = '원본 ' + $('#original').textContent + ', 한봄체 ' + ch + ', ';
   $('#previous').disabled = !i;
   $('#next').disabled = i === letters.length - 1;
   $('#previous span').textContent = letters[i-1] || '';
@@ -61,7 +110,7 @@ function openLink() {
   try { hash = decodeURIComponent(location.hash.slice(1)).normalize('NFC'); } catch {}
   const [ch, ref] = hash.split('/');
   const position = ch.length === 1 ? letters.indexOf(ch) : -1;
-  show(Math.max(0, position), originals.some(b => b.textContent === ref) ? ref : '한');
+  show(Math.max(0, position), originals.some(b => b.textContent === ref) ? ref : all);
   if (position < 0 && hash) $('#feedback').textContent = '주소에 있는 글자를 찾지 못해 첫 글자를 표시했습니다.';
 }
 
@@ -72,8 +121,17 @@ function start(chars, guides) {
   $('#notice').hidden = true;
   $('#inspection').hidden = false;
   openLink();
-  resize();
-  size.oninput = resize;
+  size.oninput = () => {
+    zoom[reference === all ? 'all' : 'single'] = size.valueAsNumber;
+    resize();
+  };
+  $('#zoom').onclick = () => {
+    size.value = $('#pan').hidden ? size.max : size.min;
+    size.oninput();
+  };
+  sources.onscroll = updatePan;
+  $('#pan-back').onclick = () => pan(-1);
+  $('#pan-forward').onclick = () => pan(1);
   ends.onchange = () => { showEnds = ends.checked; };
   addEventListener('resize', resize);
   addEventListener('hashchange', openLink);
@@ -86,6 +144,7 @@ function start(chars, guides) {
         event.target === query || event.target === size) return;
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
     event.preventDefault();
+    if (event.target === sources && !$('#pan').hidden) return pan(event.key === 'ArrowRight' ? 1 : -1);
     show(index + (event.key === 'ArrowRight' ? 1 : -1), reference, event.repeat);
   });
   $('#jump').onsubmit = event => {
@@ -106,7 +165,7 @@ function start(chars, guides) {
 Promise.all([
   fetch('characters.txt').then(r => r.ok ? r.text() : ''),
   document.fonts.load('32px Hanbom', '한봄고등학교'),
-  fetch('guides.json?v=0.600').then(r => r.ok ? r.json() : null).catch(() => null),
+  fetch('guides.json?v=0.700').then(r => r.ok ? r.json() : null).catch(() => null),
 ]).then(([text, fonts, guides]) => {
   if (text.trim().length !== 2350 || !fonts.length) throw Error();
   start(text.trim(), guides);

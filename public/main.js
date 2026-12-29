@@ -135,7 +135,7 @@ function updateSample() {
   const other = [...new Set([...text.value.normalize('NFC')].filter(ch => ch.trim() && !repertoire.includes(ch)))];
   $('#support').textContent = !repertoire ? '한글 2,350자 지원' : other.length
     ? '다른 글꼴로 표시되는 문자 · '+other.slice(0,12).join(' ')+(other.length>12?' …':'')
-    : '한봄체 0.600 · 한글 2,350자 지원';
+    : '한봄체 0.700 · 한글 2,350자 지원';
 }
 function renderTable() {
   const query = find.value.normalize('NFC').trim();

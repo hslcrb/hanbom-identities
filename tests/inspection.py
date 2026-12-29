@@ -22,6 +22,30 @@ class Assets(SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+def check_full_name(page, width, enlarged):
+    assert page.locator("#sources text").all_text_contents() == list("한봄고등학교")
+    assert page.locator("#all").get_attribute("aria-pressed") == "true"
+    assert page.is_visible("#pan") == enlarged
+    assert page.is_visible("#zoom")
+    boxes = page.locator(".character").evaluate_all("items => items.map(item => item.getBoundingClientRect())")
+    assert len(boxes) == 7
+    target = boxes[-1]
+    assert all(b["width"] == b["height"] == target["width"] and b["y"] == target["y"] for b in boxes)
+    assert 0 < target["left"] < target["right"] <= width
+    if enlarged:
+        assert target["width"] >= min(width * .375, 400)
+        assert page.locator("#sources").evaluate("s => s.scrollWidth > s.clientWidth")
+    else:
+        assert boxes[0]["left"] >= 0 and all(a["right"] < b["left"] for a, b in zip(boxes, boxes[1:]))
+        assert page.locator("#sources").evaluate("s => s.scrollWidth === s.clientWidth")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+    assert page.evaluate("""[...document.querySelectorAll('.character text')].every(
+      e => getComputedStyle(e).fontFamily === 'Hanbom' && e.getAttribute('y') === '880' &&
+           Math.abs(e.getComputedTextLength() - 1000) < 1
+    )""")
+    return target["width"]
+
+
 with ThreadingHTTPServer(("127.0.0.1", 0), partial(Assets, directory=public)) as server, sync_playwright() as pw:
     Thread(target=server.serve_forever, daemon=True).start()
     browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
@@ -37,10 +61,18 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Assets, directory=public)) as
     assert page.locator("#previous").is_disabled()
     assert page.inner_text("#position") == "1"
     assert page.is_disabled("#ends") and not page.locator("#end-lines path").count()
-    widths = (1440, 1024, 921, 920, 851, 850, 680, 601, 600, 401, 400, 390, 360, 320)
+    check_full_name(page, page.viewport_size["width"], enlarged=False)
+    widths = (1440, 1024, 1011, 1010, 921, 920, 851, 850, 681, 680, 601, 600, 401, 400, 390, 360, 320)
     for width in widths:
         page.set_viewport_size({"width": width, "height": 860})
         page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+        page.click("#all")
+        page.press("#size", "Home")
+        full = check_full_name(page, width, enlarged=False)
+        page.press("#size", "End")
+        assert check_full_name(page, width, enlarged=True) > full
+        page.locator(".originals button:not(#all)").first.click()
+        assert page.is_hidden("#zoom") and page.is_hidden("#pan")
         page.press("#size", "Home")
         small = page.locator(".character").first.bounding_box()["width"]
         page.press("#size", "End")
@@ -54,7 +86,28 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Assets, directory=public)) as
     assert page.locator(".character").first.evaluate("s => getComputedStyle(s).backgroundImage !== 'none'")
     page.uncheck("#guides")
     assert page.locator(".character").first.evaluate("s => getComputedStyle(s).backgroundImage === 'none'")
-    for button in page.locator(".originals button").all():
+    page.click("#all")
+    page.press("#size", "Home")
+    for scale in ("30", "54"):
+        page.fill("#size", scale)
+        left, right = [item.bounding_box() for item in page.locator("figcaption").all()]
+        assert left["x"] + left["width"] < right["x"]
+    page.press("#size", "Home")
+    page.click("#zoom")
+    check_full_name(page, width, enlarged=True)
+    target = page.locator("#specimen").bounding_box()
+    for _ in range(5):
+        page.click("#pan-forward")
+    page.wait_for_selector("#pan-forward:disabled", state="attached")
+    assert page.locator("#sources").evaluate("s => s.lastElementChild.getBoundingClientRect().right <= s.getBoundingClientRect().right + 1")
+    assert page.locator("#specimen").bounding_box() == target
+    page.press("#sources", "ArrowLeft")
+    page.wait_for_selector("#pan-forward:enabled", state="attached")
+    assert page.inner_text("#letter") == "가"
+    page.click("#pan-back")
+    page.click("#zoom")
+    check_full_name(page, width, enlarged=False)
+    for button in page.locator(".originals button:not(#all)").all():
         button.click()
         assert page.inner_text("#original") == button.inner_text()
         assert page.locator(".originals [aria-pressed=true]").count() == 1
@@ -73,12 +126,21 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Assets, directory=public)) as
         page.fill("#query", invalid)
         page.press("#query", "Enter")
         assert page.inner_text("#feedback") and page.inner_text("#position") == "123"
+    page.goto(url + "#값")
+    page.wait_for_function("document.querySelector('#letter').textContent === '값'")
+    assert page.evaluate("decodeURIComponent(location.hash)") == "#값/전체"
+    page.reload(wait_until="networkidle")
+    check_full_name(page, width, enlarged=False)
+    assert page.inner_text("#letter") == "값" and page.is_checked("#ends")
+    page.click("#next")
+    check_full_name(page, width, enlarged=False)
     page.goto(url + "#강/등")
     page.wait_for_function("document.querySelector('#letter').textContent === '강'")
     page.reload(wait_until="networkidle")
     assert page.inner_text("#letter") == "강" and page.inner_text("#original") == "등"
     assert page.inner_text("#code") == "U+AC15"
     measurements = json.loads((public / "guides.json").read_text())
+    assert page.locator("#compound-finals ~ button").all_inner_texts() == list("값넋앉읽삶핥닭없")
     assert page.locator("#double-initials ~ button").all_inner_texts() == list("시씨상쌍지찌장짱")
     assert page.locator("#finals ~ button").all_inner_texts() == list("갔썼있솟꽃싻")
     for button in page.locator(".end-examples button").all():
@@ -87,6 +149,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Assets, directory=public)) as
         assert page.inner_text("#letter") == ch and page.inner_text("#original") == "등"
         assert page.locator(".end-examples [aria-pressed=true]").count() == 1
         assert button.get_attribute("aria-pressed") == "true"
+        if ch in "읽핥닭" and ch not in measurements:
+            assert page.is_disabled("#ends") and not page.locator("#end-lines path").count()
+            continue
         assert page.is_checked("#ends") and page.is_enabled("#ends")
         paths = page.locator("#end-lines path").all()
         assert len(paths) == len(measurements[ch])
@@ -119,6 +184,6 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Assets, directory=public)) as
     page.wait_for_function("document.querySelector('#letter').textContent === '봄'")
     assert page.is_disabled("#ends") and not page.locator("#end-lines path").count()
     assert not errors, errors
-    print(f"Inspection passed: {len(widths)} viewport widths, scales, grid, end guides, navigation and shared URL.")
+    print(f"Inspection passed: {len(widths)} widths, full and single references, zoom, pan, grid, end guides, navigation and shared URLs.")
     browser.close()
     server.shutdown()

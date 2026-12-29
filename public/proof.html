@@ -7,9 +7,9 @@
   <meta name="description" content="한봄고등학교 로고의 여섯 글자와 한봄체 2,350자를 한 글자씩 같은 크기로 비교해 보세요.">
   <meta name="theme-color" content="#a62052">
   <link rel="icon" href="logos/hanbom-emblem.svg">
-  <link rel="stylesheet" href="style.css?v=0.600">
-  <link rel="stylesheet" href="proof.css?v=0.600">
-  <script src="proof.js?v=0.600" defer></script>
+  <link rel="stylesheet" href="style.css?v=0.700">
+  <link rel="stylesheet" href="proof.css?v=0.700">
+  <script src="proof.js?v=0.700" defer></script>
 </head>
 <body class="proof">
 <header>
@@ -35,23 +35,29 @@
       <div class="settings">
         <div class="originals" role="group" aria-label="비교할 원본 글자 선택">
           <span>원본 선택</span>
-          <button aria-pressed="true">한</button><button aria-pressed="false">봄</button><button aria-pressed="false">고</button><button aria-pressed="false">등</button><button aria-pressed="false">학</button><button aria-pressed="false">교</button>
+          <button id="all" aria-pressed="true">전체</button>
+          <button aria-pressed="false">한</button><button aria-pressed="false">봄</button><button aria-pressed="false">고</button><button aria-pressed="false">등</button><button aria-pressed="false">학</button><button aria-pressed="false">교</button>
         </div>
         <div class="adjust">
-          <label><span>크기</span><input type="range" id="size" min="50" max="100" value="92" aria-label="글자 크기"><output for="size"></output></label>
+          <label><span>크기</span><input type="range" id="size" min="0" max="100" value="0" aria-label="글자 크기"><output for="size"></output></label>
           <label><input type="checkbox" id="guides" checked>격자</label>
           <label><input type="checkbox" id="ends" checked aria-describedby="end-hint">획 끝선</label>
         </div>
       </div>
       <div class="specimens">
         <figure>
-          <figcaption>원본 교명 <b id="original"></b></figcaption>
-          <svg class="character" viewBox="0 0 1000 1000" aria-hidden="true"><text x="0" y="880"></text></svg>
+          <figcaption>원본 교명 <b id="original"></b><button id="zoom" aria-controls="sources specimen">확대</button></figcaption>
+          <div id="sources" role="region" aria-label="교명 원본"></div>
         </figure>
         <figure>
           <figcaption>한봄체 <b id="letter"></b> <span id="code"></span></figcaption>
-          <svg class="character" viewBox="0 0 1000 1000" aria-hidden="true"><g id="end-lines"></g><text x="0" y="880"></text></svg>
+          <svg class="character" id="specimen" viewBox="0 0 1000 1000" aria-hidden="true"><g id="end-lines"></g><text x="0" y="880"></text></svg>
         </figure>
+      </div>
+      <div id="pan" hidden>
+        <button id="pan-back" aria-label="원본 한 글자 왼쪽으로" aria-controls="sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span>원본을 좌우로 넘겨 보세요.</span>
+        <button id="pan-forward" aria-label="원본 한 글자 오른쪽으로" aria-controls="sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <div class="paging">
         <button id="previous" class="outline" aria-label="이전 글자" aria-keyshortcuts="ArrowLeft"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m7 7-7-7 7-7"/></svg>이전<span></span></button>
@@ -59,7 +65,12 @@
         <button id="next" class="outline" aria-label="다음 글자" aria-keyshortcuts="ArrowRight">다음<span></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
       </div>
     </div>
-    <div class="end-examples" role="group" aria-label="획 끝 비교 예시">
+    <div class="end-examples" role="group" aria-label="글자 비교 예시">
+      <div role="group" aria-labelledby="compound-finals">
+        <span id="compound-finals">겹받침</span>
+        <button>값</button><button>넋</button><button>앉</button><button>읽</button>
+        <button>삶</button><button>핥</button><button>닭</button><button>없</button>
+      </div>
       <div role="group" aria-labelledby="double-initials">
         <span id="double-initials">쌍자음</span>
         <button>시</button><button>씨</button><button>상</button><button>쌍</button>
@@ -76,7 +87,7 @@
         <button>솟</button><button>꽃</button><button>싻</button>
       </div>
     </div>
-    <p class="hint"><span id="end-hint">점선은 양쪽 획이 닿는 폭과 높이를 표시합니다.</span> 좌우 방향키로 한 글자씩 넘기세요. 주소를 복사하면 같은 두 글자를 다시 볼 수 있습니다.</p>
+    <p class="hint"><span id="end-hint">점선은 ㅅ·ㅈ·ㅊ 계열의 획 끝을 표시합니다.</span> 좌우 방향키로 한 글자씩 넘기세요. 주소를 복사하면 같은 글자를 다시 비교할 수 있습니다.</p>
   </div>
 </main>
 </body>

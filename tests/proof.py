@@ -2,11 +2,16 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import pymupdf
+from fontTools.ttLib import TTFont
 
 public = Path(__file__).resolve().parents[1] / "public"
+sys.path.insert(0, str(public.parent / "type"))
+from check_kerning import pair_adjustment
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--large", action="store_true", help="Check the large A3 proof")
 parser.add_argument("pdf", type=Path, nargs="?")
@@ -59,26 +64,25 @@ def introduction(book):
     # PyMuPDF may shorten a span's font name to 24 characters. Check the
     # complete subset names in the page resources before comparing spans.
     resources = {entry[3].split("+")[-1] for entry in book.get_page_fonts(1)}
-    assert {font, font + "-0500"} <= resources
-    examples = ["시씨사싸상쌍", "지찌자짜장짱", "쌔째써쩌쎄쩨", "쏘쪼쑤쭈쓰쯔", "갔했썼있봤짰"]
+    assert {font, font + "-0600"} <= resources
+    # The selected thirty examples may change during review. Read the left
+    # column and compare the right column with it in every row.
+    examples = [span["text"] for span in comparisons[:10:2]]
+    assert len(examples) == 5 and all(len(row) == 6 and set(row) <= set(letters) for row in examples)
     measurements = json.loads((public / "guides.json").read_text(encoding="utf-8"))
     guides = [d["rect"] for d in book[1].get_drawings() if abs(d["width"] - 0.55) < 0.001]
-    # Six single initials, eighteen double initials and six double finals.
-    assert len(guides) == (6 + 18 * 2 + 6 * 2) * 3
+    assert len(guides) == 3 * sum(len(measurements.get(ch, [])) for ch in "".join(examples))
     marks = iter(guides)
     for row, expected in enumerate(examples):
         before, after = comparisons[2 * row : 2 * row + 2]
-        assert before["font"].startswith(font + "-05") and after["font"] == font
+        assert before["font"].startswith(font + "-06") and after["font"] == font
         assert before["size"] == after["size"] == 42
         assert before["text"] == after["text"] == expected
         assert before["origin"][1] == after["origin"][1]
         x, baseline = after["origin"]
         scale = after["size"] / 1000
         for col, char in enumerate(expected):
-            # 썼 and 짰 have four pairs. Only the two bottom pairs belong to this row.
-            for left, right, bottom, pen, *bar in measurements[char]:
-                if row == 4 and bottom < 800:
-                    continue
+            for left, right, bottom, pen, *bar in measurements.get(char, []):
                 base, first, last = next(marks), next(marks), next(marks)
                 assert base.height == first.width == last.width == 0
                 assert abs(first.x0 - x - col * 64 - left * scale) < 0.01
@@ -95,14 +99,18 @@ def introduction(book):
     assert on["size"] == off["size"] == 31
     assert on["origin"][1] == off["origin"][1]
     widths = [span["bbox"][2] - span["origin"][0] for span in (off, on)]
-    assert abs(widths[0] - widths[1] - 31 * (24 + 68 + 16 + 72) / 1000) < 0.01
-    assert "0.500" in book[1].get_text() and "0.600" in book[1].get_text()
+    with TTFont(public / "fonts/HanbomDisplay.ttf") as face:
+        phrase = on["text"]
+        adjustment = sum(pair_adjustment(face, a, b) for a, b in zip(phrase, phrase[1:]))
+        assert adjustment != 0
+        assert abs(widths[1] - widths[0] - 31 * adjustment / face["head"].unitsPerEm) < 0.01
+    assert "0.600" in book[1].get_text() and "0.700" in book[1].get_text()
 
 
 with pymupdf.open(args.pdf or public / default) as book:
     if args.large:
         assert len(book) == 470 and len(book.get_toc()) == 47
-        assert "한봄체 0.600" in book[0].get_text()
+        assert "한봄체 0.700" in book[0].get_text()
         for index, page in enumerate(book):
             start = index * 5
             data = letters[start : start + 5]

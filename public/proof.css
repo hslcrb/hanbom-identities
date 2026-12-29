@@ -1,6 +1,6 @@
 .proof .back{font-size:15px;font-weight:620;min-height:44px}
 .proof .back:hover,.proof figure:first-child,.proof #feedback{color:var(--wine)}
-.proof main{max-width:1090px;padding-block:clamp(24px,4vh,54px) 32px}
+.proof main{max-width:1480px;padding-block:clamp(24px,4vh,54px) 32px}
 .proof .intro-row,.proof #jump,.proof .settings,.proof .originals,.proof .adjust,.proof label:not(.sr),.proof .paging{display:flex;align-items:center;gap:10px}
 .proof .intro-row,.proof .settings,.proof .paging{justify-content:space-between}
 .proof h1{font-size:clamp(27px,3vw,41px);margin:0;letter-spacing:-.055em}
@@ -14,23 +14,37 @@
 .proof :is(.originals,.end-examples) button{width:44px;height:44px;font:400 26px/1 Hanbom;letter-spacing:0;border-radius:9px;color:var(--wine)}
 .proof :is(.originals,.end-examples) button[aria-pressed=true]{background:var(--wine);color:white}
 .proof :is(.originals,.end-examples) button[aria-pressed=false]:hover{background:#a6205210}
+.proof #all{width:56px;font:620 15px/1 Pretendard,sans-serif}
 .proof .adjust{gap:18px}
 .proof .adjust label{cursor:pointer;min-height:40px}
 .proof .adjust input[type=range]{width:clamp(90px,12vw,155px);margin:0}
 .proof .adjust input[type=checkbox]{width:17px;height:17px;margin:0;cursor:inherit}
 .proof .adjust label:has(:disabled){color:var(--muted);cursor:default}
 .proof output{min-width:47px;font-variant-numeric:tabular-nums}
-.proof .specimens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:clamp(16px,3vh,32px)}
-.proof figure{margin:0;display:grid;grid-template-rows:auto var(--extent);gap:16px;place-items:center}
-.proof figure+figure{border-left:1px solid var(--line)}
-.proof figcaption{font-size:15px}
+.proof .specimens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-inline:clamp(8px,2vw,32px);gap:calc(4 * var(--gap));padding-block:clamp(16px,3vh,32px)}
+.proof .specimens.full{grid-template-columns:var(--source-width) var(--size);justify-content:center}
+.proof figure{margin:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:36px var(--extent);gap:12px;place-items:center}
+.proof figure+figure{position:relative}
+.proof figure+figure::before{content:'';position:absolute;inset:48px auto 0 calc(-2 * var(--gap));border-left:1px solid var(--line)}
+.proof figcaption{font-size:15px;white-space:nowrap}
 .proof figcaption b{margin-left:4px}
+.proof .full figure:first-child figcaption{justify-self:start}
+.proof .full figure:last-child figcaption{justify-self:end}
+.proof #zoom[hidden]{display:none}
+.proof #zoom:not([hidden]){display:inline-flex;align-items:center;border:1px solid #d2cfd1;border-radius:24px;padding:0 14px;height:36px;vertical-align:middle;margin-left:12px;font-size:14px;font-weight:620}
+.proof #zoom:hover{background:var(--paper)}
+.proof #sources{width:100%;display:flex;align-items:center;justify-content:safe center;gap:var(--gap);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.proof #sources:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.proof #sources .character{scroll-snap-align:start}
+.proof #pan:not([hidden]){display:flex;align-items:center;gap:14px;justify-content:center;margin:-6px 0 12px;color:var(--muted);font-size:14px}
+.proof #pan button{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;color:var(--wine)}
+.proof #pan button:disabled{opacity:.4;cursor:default}
 .proof #code{font-size:13px;color:var(--muted);letter-spacing:.02em;margin-left:6px}
 .proof .character{width:var(--size);height:var(--size);fill:currentColor;stroke:none;font:400 1000px/1 Hanbom;letter-spacing:0;text-rendering:geometricPrecision}
 .proof #end-lines path{fill:none;stroke:#c02d65;stroke-width:1.25;stroke-dasharray:4 3;stroke-linecap:butt;vector-effect:non-scaling-stroke}
 .proof .sheet:not(:has(#ends:checked)) #end-lines{display:none}
 .proof .sheet:has(#guides:checked) .character{
-  outline:1px solid #a6205220;
+  outline:1px solid #a6205220;outline-offset:-1px;
   background-image:linear-gradient(#a6205216 1px,transparent 1px),linear-gradient(90deg,#a6205216 1px,transparent 1px),linear-gradient(#a6205226 1px,transparent 1px),linear-gradient(90deg,#a6205226 1px,transparent 1px);
   background-size:10% 10%,10% 10%,50% 50%,50% 50%
 }
@@ -43,30 +57,27 @@
 .proof .paging p{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .proof .paging strong{color:var(--text)}
 .proof .end-examples,.proof .end-examples div{display:flex;align-items:center;justify-content:center}
-.proof .end-examples{flex-wrap:wrap;gap:4px clamp(12px,2vw,28px);font-size:15px;margin:16px 0 8px;text-align:center}
+.proof .end-examples{display:grid;grid-template-columns:repeat(2,max-content);justify-items:start;gap:4px clamp(12px,4vw,56px);font-size:15px;margin:16px 0 8px;text-align:center}
 .proof .end-examples span{margin-right:6px;color:var(--muted)}
-.proof .end-examples button{width:clamp(30px,3.4vw,42px);height:42px;font-size:22px}
-.proof #double-initials~button:nth-of-type(2n+3){margin-left:4px}
+.proof .end-examples button{width:clamp(30px,4vw,42px);height:42px;font-size:22px}
 .proof .hint{text-align:center;margin:auto;font-weight:450}
-@media(max-width:920px){
+@media(max-width:1010px){
  .proof .settings{flex-direction:column;gap:6px;padding:12px}
  .proof .adjust input[type=range]{width:145px}
- .proof .end-examples div:first-child{width:100%}
- .proof .end-examples button{width:40px}
 }
 @media(max-width:680px){
- .proof .end-examples{display:grid;max-width:394px;margin-inline:auto}
+ .proof .end-examples{grid-template-columns:max-content;max-width:394px;margin-inline:auto}
  .proof .end-examples div{justify-content:flex-start}
  .proof .end-examples span{width:46px;text-align:left}
  .proof .end-examples button{width:clamp(28px,calc(11vw - 7px),42px)}
- .proof #double-initials~button:nth-of-type(2n+3){margin-left:0}
 }
 @media(max-width:600px){
  .proof .intro-row{flex-direction:column;align-items:flex-start;gap:16px}
  .proof #jump,.proof .originals,.proof .adjust{width:100%}
  .proof #query{flex:1;height:42px}
  .proof .originals,.proof .adjust{justify-content:space-between;gap:2px}
- .proof .originals button{width:14%;font-size:23px}
+ .proof .originals button{flex:1;width:auto;font-size:23px}
+ .proof #all{flex:1.3;font-size:14px}
  .proof .originals span,.proof .paging button span{display:none}
  .proof .adjust label{gap:6px}
  .proof .adjust input[type=range]{width:24vw}
@@ -74,11 +85,16 @@
  .proof .paging button{min-width:0;padding-inline:10px;gap:4px}
  .proof .paging svg{width:16px}
  .proof .settings,.proof .paging p,.proof figcaption,.proof .hint,.proof .end-examples{font-size:14px}
+ .proof .full #original{display:none}
+ .proof #zoom:not([hidden]){margin-left:8px;padding:0 12px}
  .proof #code{font-size:11px;margin-left:2px}
  .proof .hint{max-width:27em}
  .proof .end-examples button{font-size:20px}
 }
 @media(max-width:400px){
+ .proof .full{--caption-margin:min(0px,calc((var(--source-width) + var(--size) - 238px) / 2))}
+ .proof .full figure:first-child figcaption{margin-left:var(--caption-margin)}
+ .proof .full figure:last-child figcaption{margin-right:var(--caption-margin)}
  .proof .adjust span{display:none}
  .proof output{min-width:39px}
 }

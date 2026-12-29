@@ -1,5 +1,5 @@
 @font-face{font-family:Pretendard;src:url(fonts/PretendardVariable.woff2) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:Hanbom;src:url(fonts/HanbomDisplay.woff2?v=0.600) format('woff2');font-display:swap}
+@font-face{font-family:Hanbom;src:url(fonts/HanbomDisplay.woff2?v=0.700) format('woff2');font-display:swap}
 :root{--wine:#a62052;--text:#222023;--muted:#69656a;--line:#e6e4e5;--paper:#f7f6f6;--bar:82px;scroll-behavior:smooth;scroll-padding-top:var(--bar);accent-color:var(--wine)}
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
@@ -105,7 +105,7 @@ input[type=range]{cursor:pointer;height:5px;width:160px}
 .swatches button[aria-pressed=true]{outline:1.5px solid}
 output{text-align:right;min-width:44px}
 #reset{border-left:1px solid #d5d2d4;padding:4px 0 4px 20px}
-.examples{display:flex;gap:4px clamp(14px,2.3vw,32px);justify-content:center;flex-wrap:wrap;margin-top:20px;font-size:15px;color:var(--muted)}
+.examples{display:flex;gap:4px clamp(10px,1.8vw,30px);justify-content:center;flex-wrap:wrap;margin-top:20px;font-size:15px;color:var(--muted)}
 .examples button{min-height:36px;border-bottom:2px solid transparent}
 .examples button:hover,.examples button[aria-pressed=true]{color:var(--wine)}
 .examples button[aria-pressed=true]{border-color:currentColor;font-weight:680}
@@ -248,7 +248,9 @@ dialog::backdrop{background:#1b111975;backdrop-filter:blur(5px)}
  .swatches button{width:17px;height:17px}
  #reset{padding-left:10px}
  input[type=range]{width:24vw}
- .examples{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;max-width:400px;margin:12px auto 0;gap:0;font-size:14px}
+ .examples{display:grid;grid-template-columns:repeat(12,1fr);justify-items:center;max-width:400px;margin:12px auto 0;gap:0;font-size:14px}
+ .examples button{grid-column:span 4}
+ .examples button:nth-child(-n+4){grid-column:span 3}
  .pair{margin:19px 13px 12px}
  .compare{font-size:14px}
  .bottom{font-size:12px}
